@@ -17,6 +17,7 @@
 package eu.cdevreeze.yaidom4j.dom;
 
 import module java.base;
+import eu.cdevreeze.yaidom4j.annotation.Immutable;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.queryapi.NodeApi;
 
@@ -25,6 +26,7 @@ import eu.cdevreeze.yaidom4j.queryapi.NodeApi;
  *
  * @author Chris de Vreeze
  */
+@Immutable
 public sealed interface Node extends NodeApi<Node> permits CanBeChild, Document, Attribute, Namespace {
 
     /**

@@ -18,6 +18,7 @@ package eu.cdevreeze.yaidom4j.dom;
 
 import module java.base;
 import module java.xml;
+import eu.cdevreeze.yaidom4j.annotation.Immutable;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.queryapi.GreenTreeElementApi;
 import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
@@ -45,6 +46,7 @@ public class GreenClarkNodes {
         // Non-instantiable
     }
 
+    @Immutable
     public sealed interface Node extends GreenTreeNodeApi<Node> permits CanBeChild, Document, Attribute {
 
         @Override

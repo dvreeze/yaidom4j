@@ -18,6 +18,7 @@ package eu.cdevreeze.yaidom4j.core;
 
 import module java.base;
 import module java.xml;
+import eu.cdevreeze.yaidom4j.annotation.Immutable;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.internal.SetOperations;
 
@@ -35,6 +36,7 @@ import eu.cdevreeze.yaidom4j.internal.SetOperations;
  *
  * @author Chris de Vreeze
  */
+@Immutable
 public record NamespaceScope(Map<String, String> inScopeNamespaces) {
 
     public NamespaceScope {

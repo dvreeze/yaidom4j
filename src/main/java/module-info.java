@@ -31,6 +31,7 @@ module eu.cdevreeze.yaidom4j {
     requires transitive java.xml;
     requires transitive org.jspecify;
 
+    exports eu.cdevreeze.yaidom4j.annotation;
     exports eu.cdevreeze.yaidom4j.jaxp;
     exports eu.cdevreeze.yaidom4j.core;
     exports eu.cdevreeze.yaidom4j.queryapi;
