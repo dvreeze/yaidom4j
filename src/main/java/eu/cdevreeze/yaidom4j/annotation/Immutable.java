@@ -19,20 +19,28 @@ package eu.cdevreeze.yaidom4j.annotation;
 import java.lang.annotation.*;
 
 /**
- * Annotation declaring immutability of the annotated class or interface (and subtypes of the interface).
+ * Annotation declaring (deep) immutability of the annotated class (or interface).
  * <p>
  * The notion of immutability follows Joshua Bloch's definition in his book Effective Java, 3rd Edition.
  * <p>
  * That is, an immutable class cannot be extended (typically by making it final), and contains only
  * private final instance fields, whose (immutable) state is established by the constructor. The declared
  * types of those private final instance fields are either immutable themselves, or deep copies are used
- * in constructor and "getters".
+ * in constructor(s) and methods that expose that "internal instance state" (typically "getters").
+ * <p>
+ * JDK classes are immutable and thread-safe if the documentation says so. For example,
+ * {@link String}, {@link java.time.Instant} and {@link javax.xml.namespace.QName}) are immutable classes.
+ * Clearly, legacy classes such as {@link java.util.Date} and {@link java.util.Calendar} are NOT immutable.
  * <p>
  * Java Collection-valued instance fields must be initialized using methods such as
- * {@link java.util.List#copyOf}, {@link java.util.Set#copyOf} and {@link java.util.Map#copyOf}.
+ * {@link java.util.List#copyOf}, {@link java.util.Set#copyOf} and {@link java.util.Map#copyOf}, thus
+ * effectively making those collections (of immutable elements) immutable collections.
  * <p>
  * Note that it is rather easy to make Java records immutable, especially if all record components
- * are declared to be of an immutable type (such as {@link String}, {@link java.time.Instant} and {@link javax.xml.namespace.QName}).
+ * are declared to be of an immutable type.
+ * <p>
+ * If the annotation is used on an interface or on a class with subclasses, then all subtypes of those
+ * interfaces or classes must be immutable.
  * <p>
  * Immutable classes are also thread-safe.
  *
