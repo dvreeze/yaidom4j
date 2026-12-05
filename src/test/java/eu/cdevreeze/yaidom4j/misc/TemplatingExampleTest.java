@@ -307,8 +307,7 @@ class TemplatingExampleTest {
                 element.children()
                         .stream()
                         .flatMap(ch -> switch (ch) {
-                            case GreenNodes.Element che ->
-                                    f.apply(che).stream().map(GreenNodes.Node::asCanBeChild);
+                            case GreenNodes.Element che -> f.apply(che).stream().map(GreenNodes.Node::asCanBeChild);
                             default -> Stream.of(ch);
                         })
                         .toList()

@@ -36,6 +36,13 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * So credits go to <a href="https://www.saxonica.com">Saxonica</a> for that API. On the other hand,
  * yaidom4j already fits this API perfectly, because in essence it is roughly based on the XPath Data Model
  * information items (yet simplified), which deeply underlies the Saxon XML processor library.
+ * <p>
+ * Ignoring well-formedness of elements, it is possible to create element trees that are not namespace-well-formed
+ * in XML 1.0. After all, undeclaring namespace prefixes is not allowed in XML 1.0, but this is not enforced
+ * when building an element tree. It is guaranteed, though, that all element names and attribute names are
+ * allowed by the in-scope namespaces of the element. Therefore, when creating an element tree ourselves,
+ * consider calling method {@link Element#withParentScopeIgnoringDefaultNS} on the result tree, in order
+ * to prevent undeclaring of namespace prefixes.
  *
  * @author Chris de Vreeze
  */
@@ -424,7 +431,7 @@ public class GreenNodes {
          * Functionally updates the name of this element.
          * <p>
          * When calling this function, make sure to first add a namespace binding if needed.
-         * The safest way to do that is calling method {@link Element#withParentAttributeScope(NamespaceScope)},
+         * The safest way to do that is calling method {@link Element#withParentScopeIgnoringDefaultNS(NamespaceScope)},
          * if the parameter name's prefix has not already been bound to another namespace.
          */
         public Element withName(QName newName) {
@@ -539,7 +546,7 @@ public class GreenNodes {
          * then this element and its descendant elements will (functionally) get the extra (non-empty)
          * prefixes in the parent scope that do not conflict with the element's own namespace scope.
          */
-        public Element withParentAttributeScope(NamespaceScope parentScope) {
+        public Element withParentScopeIgnoringDefaultNS(NamespaceScope parentScope) {
             NamespaceScope newScope =
                     parentScope.withoutDefaultNamespace().resolve(namespaceScope().inScopeNamespaces());
 
@@ -549,7 +556,12 @@ public class GreenNodes {
 
             // Recursion
             return new Element(name(), attributes(), newScope, children())
-                    .transformChildElements(che -> che.withParentAttributeScope(newScope));
+                    .transformChildElements(che -> che.withParentScopeIgnoringDefaultNS(newScope));
+        }
+
+        @Deprecated
+        public Element withParentAttributeScope(NamespaceScope parentScope) {
+            return withParentScopeIgnoringDefaultNS(parentScope);
         }
 
         public Element removeInterElementWhitespace() {
@@ -661,7 +673,7 @@ public class GreenNodes {
      * make up the one-element namespace scope of the created element. Otherwise, the namespace scope
      * of the element is empty.
      * <p>
-     * Consider calling {@link Element#withParentAttributeScope(NamespaceScope)} on the result
+     * Consider calling {@link Element#withParentScopeIgnoringDefaultNS(NamespaceScope)} on the result
      * to safely add prefix-namespace bindings.
      */
     public static Element elem(QName name) {

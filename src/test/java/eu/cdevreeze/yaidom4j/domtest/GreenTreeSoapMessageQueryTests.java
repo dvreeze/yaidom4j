@@ -19,10 +19,10 @@ package eu.cdevreeze.yaidom4j.domtest;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
-import eu.cdevreeze.yaidom4j.jaxp.DocumentBuilders;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
-import eu.cdevreeze.yaidom4j.io.JaxpDomToImmutableDomConverter;
 import eu.cdevreeze.yaidom4j.io.ImmutableDomToJaxpDomConverter;
+import eu.cdevreeze.yaidom4j.io.JaxpDomToImmutableDomConverter;
+import eu.cdevreeze.yaidom4j.jaxp.DocumentBuilders;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -129,7 +129,7 @@ class GreenTreeSoapMessageQueryTests {
                         .distinct()
                         .count());
 
-        Element editedSoapMessage = soapMessage.documentElement().withParentAttributeScope(
+        Element editedSoapMessage = soapMessage.documentElement().withParentScopeIgnoringDefaultNS(
                 NamespaceScope.from(Map.of(
                         "env", ENV_NS,
                         "m", M_NS,

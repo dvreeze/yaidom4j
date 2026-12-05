@@ -19,8 +19,8 @@ package eu.cdevreeze.yaidom4j.domtest;
 import module java.base;
 import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.GreenClarkNodes;
-import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
+import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 

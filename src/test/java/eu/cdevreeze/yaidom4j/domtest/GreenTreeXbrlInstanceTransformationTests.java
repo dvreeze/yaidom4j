@@ -115,7 +115,7 @@ class GreenTreeXbrlInstanceTransformationTests {
         assertEquals(instance.element().descendantOrSelfElementStream().count() + 1, newInstance.element().descendantOrSelfElementStream().count());
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance2 = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                newInstance.element().withParentAttributeScope(
+                newInstance.element().withParentScopeIgnoringDefaultNS(
                         instance.element().namespaceScope().resolve("d", ns)
                 )
         );

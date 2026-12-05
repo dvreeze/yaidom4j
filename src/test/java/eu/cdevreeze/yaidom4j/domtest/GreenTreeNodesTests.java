@@ -113,23 +113,23 @@ class GreenTreeNodesTests {
     );
 
     private static Element rootElement1(String innerText) {
-        return GreenNodes.elem(new QName(ATOM_NS, "feed", "")).withParentAttributeScope(parentScope)
+        return GreenNodes.elem(new QName(ATOM_NS, "feed", "")).withParentScopeIgnoringDefaultNS(parentScope)
                 .transformSelfElement(e ->
                         e.plusChild(
                                 GreenNodes.elem(new QName(ATOM_NS, "title", ""))
-                                        .withParentAttributeScope(e.namespaceScope())
+                                        .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                         .plusText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
                                 GreenNodes.elem(new QName(ATOM_NS, "rights", ""))
-                                        .withParentAttributeScope(e.namespaceScope())
+                                        .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                         .plusAttribute(new QName("type"), "xhtml")
                                         .plusAttribute(new QName(EXAMPLE_NS, "type", "my"), "silly")
                                         .transformSelfElement(e2 ->
                                                 e2.plusChild(
                                                         GreenNodes.elem(new QName(XHTML_NS, "div", "xhtml"))
-                                                                .withParentAttributeScope(e2.namespaceScope())
+                                                                .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
                                                                 .plusText(innerText)
                                                 )
                                         )
@@ -141,13 +141,13 @@ class GreenTreeNodesTests {
         return GreenNodes.elem(new QName(ATOM_NS, "feed", ""))
                 .transformSelfElement(e ->
                         e.plusChild(GreenNodes.elem(new QName(ATOM_NS, "title", ""))
-                                .withParentAttributeScope(e.namespaceScope())
+                                .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                 .plusText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
                                 GreenNodes.elem(new QName(ATOM_NS, "rights", ""))
-                                        .withParentAttributeScope(
+                                        .withParentScopeIgnoringDefaultNS(
                                                 e.namespaceScope().resolve("example", EXAMPLE_NS)
                                         )
                                         .plusAttribute(new QName("type"), "xhtml")
@@ -155,7 +155,7 @@ class GreenTreeNodesTests {
                                         .transformSelfElement(e2 ->
                                                 e2.plusChild(
                                                         GreenNodes.elem(new QName(XHTML_NS, "div", ""))
-                                                                .withParentAttributeScope(e2.namespaceScope())
+                                                                .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
                                                                 .plusText(innerText)
                                                 )
                                         )
