@@ -39,8 +39,8 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * <p>
  * Ignoring well-formedness of elements, it is possible to create element trees that are not namespace-well-formed
  * in XML 1.0. After all, undeclaring namespace prefixes is not allowed in XML 1.0, but this is not enforced
- * when building an element tree. It is guaranteed, though, that all element names and attribute names are
- * allowed by the in-scope namespaces of the element. Therefore, when creating an element tree ourselves,
+ * when building an element tree. It is guaranteed, though, that the own element name and its attribute names are
+ * allowed by the in-scope namespaces of the element. As a best practice, when creating an element tree ourselves,
  * consider calling method {@link Element#withParentScopeIgnoringDefaultNS} on the result tree, in order
  * to prevent undeclaring of namespace prefixes.
  *
