@@ -189,6 +189,10 @@ public class GreenNodes {
                             .toList()
             );
         }
+
+        public static Document of(Element element) {
+            return new Document(Optional.empty(), List.of(element));
+        }
     }
 
     public record Attribute(QName name, String value) implements Node {
