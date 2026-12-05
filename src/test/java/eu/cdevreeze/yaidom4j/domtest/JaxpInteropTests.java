@@ -17,9 +17,9 @@
 package eu.cdevreeze.yaidom4j.domtest;
 
 import eu.cdevreeze.yaidom4j.dom.Document;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
-import eu.cdevreeze.yaidom4j.parse.ImmutableDomResult;
-import eu.cdevreeze.yaidom4j.print.ImmutableDomSource;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.ImmutableDomResult;
+import eu.cdevreeze.yaidom4j.io.ImmutableDomSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;

@@ -14,12 +14,20 @@
  * limitations under the License.
  */
 
+package eu.cdevreeze.yaidom4j.io;
+
+import module java.base;
+import module java.xml;
+import eu.cdevreeze.yaidom4j.dom.Document;
+
 /**
- * Document printing support.
+ * Document parser API.
  *
  * @author Chris de Vreeze
  */
-@NullMarked
-package eu.cdevreeze.yaidom4j.print;
+public interface DocumentParser {
 
-import org.jspecify.annotations.NullMarked;
+    Document parse(InputSource inputSource);
+
+    Document parse(URI inputFile);
+}

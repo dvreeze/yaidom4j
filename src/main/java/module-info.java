@@ -36,6 +36,5 @@ module eu.cdevreeze.yaidom4j {
     exports eu.cdevreeze.yaidom4j.core;
     exports eu.cdevreeze.yaidom4j.queryapi;
     exports eu.cdevreeze.yaidom4j.dom;
-    exports eu.cdevreeze.yaidom4j.parse;
-    exports eu.cdevreeze.yaidom4j.print;
+    exports eu.cdevreeze.yaidom4j.io;
 }

@@ -18,13 +18,12 @@ package eu.cdevreeze.yaidom4j.jaxp;
 
 import module java.base;
 import module java.xml;
-import eu.cdevreeze.yaidom4j.parse.JaxpDomToImmutableDomConverter;
 
 /**
  * Utility to create W3C DOM parsers and use them.
  * <p>
  * The parsed DOM tree can be converted to an immutable DOM tree native to yaidom4j, using class
- * {@link JaxpDomToImmutableDomConverter}.
+ * "JaxpDomToImmutableDomConverter".
  *
  * @author Chris de Vreeze
  */

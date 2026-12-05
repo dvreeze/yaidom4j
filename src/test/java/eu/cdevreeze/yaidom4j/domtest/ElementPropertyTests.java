@@ -18,8 +18,8 @@ package eu.cdevreeze.yaidom4j.domtest;
 
 import module java.base;
 import eu.cdevreeze.yaidom4j.dom.*;
-import eu.cdevreeze.yaidom4j.parse.DocumentParser;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParser;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;

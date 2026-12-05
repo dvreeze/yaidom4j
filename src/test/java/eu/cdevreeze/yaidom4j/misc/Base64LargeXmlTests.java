@@ -20,8 +20,8 @@ import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
-import eu.cdevreeze.yaidom4j.print.DocumentPrinters;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 

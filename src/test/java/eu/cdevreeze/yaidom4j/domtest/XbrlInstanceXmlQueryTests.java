@@ -19,7 +19,7 @@ package eu.cdevreeze.yaidom4j.domtest;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;

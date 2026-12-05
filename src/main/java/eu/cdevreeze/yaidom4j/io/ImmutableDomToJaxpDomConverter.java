@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.yaidom4j.print;
+package eu.cdevreeze.yaidom4j.io;
 
 import module java.base;
 import module java.xml;

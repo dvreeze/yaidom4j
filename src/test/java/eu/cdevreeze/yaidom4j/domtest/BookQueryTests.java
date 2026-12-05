@@ -20,7 +20,7 @@ import module java.base;
 import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
-import eu.cdevreeze.yaidom4j.parse.DocumentProducingSaxHandler;
+import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

@@ -18,13 +18,11 @@ package eu.cdevreeze.yaidom4j.jaxp;
 
 import module java.base;
 import module java.xml;
-import eu.cdevreeze.yaidom4j.parse.DocumentProducingSaxHandler;
 
 /**
  * Utility to create SAX parsers and use them.
  * <p>
- * If the SAX handler is an {@link DocumentProducingSaxHandler},
- * the SAX parser creates an immutable DOM tree.
+ * If the SAX handler is a "DocumentProducingSaxHandler", the SAX parser creates an immutable DOM tree.
  *
  * @author Chris de Vreeze
  */

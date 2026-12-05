@@ -19,12 +19,11 @@ package eu.cdevreeze.yaidom4j.jaxp;
 import module java.base;
 import module java.xml;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
-import eu.cdevreeze.yaidom4j.print.DocumentConsumingSaxEventGenerator;
 
 /**
  * Utility to create {@link TransformerHandler} instances.
  * <p>
- * The created {@link TransformerHandler} instances can be used with class {@link DocumentConsumingSaxEventGenerator}
+ * The created {@link TransformerHandler} instances can be used with class "DocumentConsumingSaxEventGenerator"
  * to output an immutable DOM tree. The idea is to first set a {@link javax.xml.transform.Result} on the {@link TransformerHandler} (which
  * is a SAX handler), and then to generate SAX events on that {@link TransformerHandler}.
  *

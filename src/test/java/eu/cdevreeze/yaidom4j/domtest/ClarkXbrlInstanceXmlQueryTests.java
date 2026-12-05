@@ -20,7 +20,7 @@ import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.GreenClarkNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenClarkNodes.Element;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;

@@ -106,8 +106,8 @@ Then we can obtain the February magazine titles (in a namespace-aware manner) as
 ```java
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
-import eu.cdevreeze.yaidom4j.parse.DocumentParser;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParser;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -141,16 +141,12 @@ The parsing code in the example above then becomes:
 
 ```java
 import eu.cdevreeze.yaidom4j.dom.Document;
-import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
-import eu.cdevreeze.yaidom4j.parse.DocumentParser;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParser;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 
 import javax.xml.validation.Schema;
 import java.nio.file.Path;
-import java.util.List;
-
-import static eu.cdevreeze.yaidom4j.dom.Element.*;
 
 Schema schema = buildSchema(); // Implementation omitted here
 
@@ -166,8 +162,8 @@ After all, we do not query for node ancestors. The querying code of the example 
 
 ```java
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import eu.cdevreeze.yaidom4j.parse.DocumentParser;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParser;
 
 import java.nio.file.Path;
 import java.util.List;

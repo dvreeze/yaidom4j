@@ -20,7 +20,7 @@ import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.Node;
-import eu.cdevreeze.yaidom4j.parse.DocumentParsers;
+import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 

@@ -15,11 +15,12 @@
  */
 
 /**
- * Document parsing support.
+ * Document parsing and printing support, as well as {@link javax.xml.transform.Source} and
+ * {@link javax.xml.transform.Result} implementations.
  *
  * @author Chris de Vreeze
  */
 @NullMarked
-package eu.cdevreeze.yaidom4j.parse;
+package eu.cdevreeze.yaidom4j.io;
 
 import org.jspecify.annotations.NullMarked;
