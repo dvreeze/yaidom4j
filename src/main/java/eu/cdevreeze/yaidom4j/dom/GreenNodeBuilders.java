@@ -429,6 +429,11 @@ public class GreenNodeBuilders {
         }
 
         @Override
+        public boolean hasOnlyTextChild() {
+            return childStream().allMatch(n -> n instanceof TextBuilder);
+        }
+
+        @Override
         public String text() {
             return childStream(n -> n instanceof TextBuilder)
                     .map(n -> (TextBuilder) n)

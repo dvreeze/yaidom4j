@@ -377,6 +377,11 @@ public class SaxonNodes {
         }
 
         @Override
+        public boolean hasOnlyTextChild() {
+            return childStream().allMatch(n -> n instanceof Text);
+        }
+
+        @Override
         public String text() {
             return xdmNode.select(Steps.child())
                     .filter(n -> n.getNodeKind().equals(XdmNodeKind.TEXT))

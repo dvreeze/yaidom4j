@@ -44,8 +44,10 @@ public interface GreenTreeElementApi<E extends GreenTreeElementApi<E>> {
 
     String attribute(QName attrName);
 
+    boolean hasOnlyTextChild();
+
     /**
-     * Returns the concatenated text of the text children (ignoring other child nodes than text nodes)
+     * Returns the concatenated text of the text child(ren) (ignoring other child nodes than text nodes)
      */
     String text();
 

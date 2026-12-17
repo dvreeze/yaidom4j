@@ -276,6 +276,11 @@ public class GreenClarkNodes {
         }
 
         @Override
+        public boolean hasOnlyTextChild() {
+            return childStream().allMatch(n -> n instanceof Text);
+        }
+
+        @Override
         public String text() {
             return childStream(n -> n instanceof Text)
                     .map(n -> (Text) n)
