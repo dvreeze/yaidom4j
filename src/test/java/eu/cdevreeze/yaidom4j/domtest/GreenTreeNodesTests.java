@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.Element.hasName;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
@@ -164,7 +164,7 @@ class GreenTreeNodesTests {
     private static Element prepareForComparison(Element element) {
         Element result = GreenNodeBuilders.ElementBuilder.of(element).transformDescendantOrSelfElements(
                 e -> {
-                    if (GreenNodeBuilders.ElementBuilder.hasName(XHTML_NS, "div").test(e)) {
+                    if (hasName(XHTML_NS, "div").test(e)) {
                         return e.withChildren(List.of(new GreenNodeBuilders.TextBuilder(e.text())));
                     } else {
                         return e.withChildren(

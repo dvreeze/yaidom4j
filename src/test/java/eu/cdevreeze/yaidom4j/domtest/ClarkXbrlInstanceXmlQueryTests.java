@@ -33,8 +33,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenClarkNodes.Element.hasAttributeValue;
-import static eu.cdevreeze.yaidom4j.dom.GreenClarkNodes.Element.hasName;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasAttributeValue;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 

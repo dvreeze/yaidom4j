@@ -21,6 +21,7 @@ import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
+import eu.cdevreeze.yaidom4j.queryapi.ElementPredicates;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -56,7 +57,7 @@ class BookQueryTests extends AbstractBookQueryTests<Element> {
 
     @Override
     protected BiFunction<String, String, Predicate<Element>> hasName() {
-        return Element::hasName;
+        return (s, t) -> (Predicate<Element>) (e -> ElementPredicates.hasName(s, t).test(e));
     }
 
     @Override
@@ -71,7 +72,7 @@ class BookQueryTests extends AbstractBookQueryTests<Element> {
 
     @Override
     protected BiFunction<String, String, Predicate<Element>> hasAttributeValue() {
-        return Element::hasAttributeValue;
+        return (s, t) -> (Predicate<Element>) (e -> ElementPredicates.hasAttributeValue(s, t).test(e));
     }
 
     @Test

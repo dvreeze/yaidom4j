@@ -21,6 +21,7 @@ import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
+import eu.cdevreeze.yaidom4j.queryapi.ElementPredicates;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 
@@ -54,7 +55,7 @@ class GreenTreeBookQueryTests extends AbstractBookQueryTests<GreenNodes.Element>
 
     @Override
     protected BiFunction<String, String, Predicate<GreenNodes.Element>> hasName() {
-        return GreenNodes.Element::hasName;
+        return (s, t) -> (Predicate<GreenNodes.Element>) (e -> ElementPredicates.hasName(s, t).test(e));
     }
 
     @Override
@@ -69,6 +70,6 @@ class GreenTreeBookQueryTests extends AbstractBookQueryTests<GreenNodes.Element>
 
     @Override
     protected BiFunction<String, String, Predicate<GreenNodes.Element>> hasAttributeValue() {
-        return GreenNodes.Element::hasAttributeValue;
+        return (s, t) -> (Predicate<GreenNodes.Element>) (e -> ElementPredicates.hasAttributeValue(s, t).test(e));
     }
 }

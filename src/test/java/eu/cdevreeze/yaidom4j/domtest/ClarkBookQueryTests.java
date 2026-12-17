@@ -21,6 +21,7 @@ import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.GreenClarkNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
+import eu.cdevreeze.yaidom4j.queryapi.ElementPredicates;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 
@@ -55,7 +56,7 @@ class ClarkBookQueryTests extends AbstractBookQueryTests<GreenClarkNodes.Element
 
     @Override
     protected BiFunction<String, String, Predicate<GreenClarkNodes.Element>> hasName() {
-        return GreenClarkNodes.Element::hasName;
+        return (s, t) -> (Predicate<GreenClarkNodes.Element>) (e -> ElementPredicates.hasName(s, t).test(e));
     }
 
     @Override
@@ -70,6 +71,6 @@ class ClarkBookQueryTests extends AbstractBookQueryTests<GreenClarkNodes.Element
 
     @Override
     protected BiFunction<String, String, Predicate<GreenClarkNodes.Element>> hasAttributeValue() {
-        return GreenClarkNodes.Element::hasAttributeValue;
+        return (s, t) -> (Predicate<GreenClarkNodes.Element>) (e -> ElementPredicates.hasAttributeValue(s, t).test(e));
     }
 }

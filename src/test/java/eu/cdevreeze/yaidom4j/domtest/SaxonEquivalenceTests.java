@@ -46,6 +46,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasAttributeValue;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static eu.cdevreeze.yaidom4j.testsupport.saxon.SaxonElementSteps.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -227,8 +229,8 @@ class SaxonEquivalenceTests {
 
         Map<QName, Long> childElemCounts2 =
                 rootElement().topmostDescendantOrSelfElementStream(e ->
-                                GreenNodes.Element.hasName(NS, "Book").test(e.greenTreeNode()) ||
-                                        GreenNodes.Element.hasName(NS, "Magazine").test(e.greenTreeNode())
+                                hasName(NS, "Book").test(e.greenTreeNode()) ||
+                                        hasName(NS, "Magazine").test(e.greenTreeNode())
                         )
                         .collect(Collectors.groupingBy(Element::elementName, Collectors.counting()));
 
@@ -256,7 +258,7 @@ class SaxonEquivalenceTests {
     void testQueryMagazineMonths() {
         List<String> magazineMonths = rootElement()
                 .greenTreeNode()
-                .childElementStream(GreenNodes.Element.hasName(NS, "Magazine"))
+                .childElementStream(hasName(NS, "Magazine"))
                 .flatMap(e -> e.attributeOption(new QName("Month")).stream())
                 .toList();
 
@@ -267,7 +269,7 @@ class SaxonEquivalenceTests {
 
         List<String> magazineMonths2 = rootElement()
                 .greenTreeNode()
-                .descendantOrSelfElementStream(GreenNodes.Element.hasName(NS, "Magazine"))
+                .descendantOrSelfElementStream(hasName(NS, "Magazine"))
                 .flatMap(e -> e.attributeOption(new QName("Month")).stream())
                 .toList();
 
@@ -289,8 +291,8 @@ class SaxonEquivalenceTests {
 
     @Test
     void testQueryMagazineTitles() {
-        List<String> magazineTitles = rootElement().greenTreeNode().childElementStream(GreenNodes.Element.hasName(NS, "Magazine"))
-                .flatMap(magazineElem -> magazineElem.childElementStream(GreenNodes.Element.hasName(NS, "Title")))
+        List<String> magazineTitles = rootElement().greenTreeNode().childElementStream(hasName(NS, "Magazine"))
+                .flatMap(magazineElem -> magazineElem.childElementStream(hasName(NS, "Title")))
                 .map(GreenNodes.Element::text)
                 .distinct()
                 .toList();
@@ -306,8 +308,8 @@ class SaxonEquivalenceTests {
 
         List<String> magazineTitles2 = rootElement()
                 .greenTreeNode()
-                .descendantOrSelfElementStream(GreenNodes.Element.hasName(NS, "Magazine"))
-                .flatMap(magazineElem -> magazineElem.descendantOrSelfElementStream(GreenNodes.Element.hasName(NS, "Title")))
+                .descendantOrSelfElementStream(hasName(NS, "Magazine"))
+                .flatMap(magazineElem -> magazineElem.descendantOrSelfElementStream(hasName(NS, "Title")))
                 .map(GreenNodes.Element::text)
                 .distinct()
                 .toList();
@@ -335,21 +337,21 @@ class SaxonEquivalenceTests {
     @Test
     void testQueryBooksCoauthoredByJenniferWidom() {
         Predicate<Element> authorIsJenniferWidom = authorElem ->
-                Element.hasName(NS, "Author").test(authorElem) &&
-                        authorElem.childElementStream(Element.hasName(NS, "First_Name"))
+                hasName(NS, "Author").test(authorElem) &&
+                        authorElem.childElementStream(hasName(NS, "First_Name"))
                                 .anyMatch(Element.hasOnlyText("Jennifer")) &&
-                        authorElem.childElementStream(Element.hasName(NS, "Last_Name"))
+                        authorElem.childElementStream(hasName(NS, "Last_Name"))
                                 .anyMatch(Element.hasOnlyText("Widom"));
 
         Predicate<Element> bookCowrittenByJenniferWidom = bookElem ->
-                Element.hasName(NS, "Book").test(bookElem) &&
-                        bookElem.descendantElementStream(Element.hasName(NS, "Author"))
+                hasName(NS, "Book").test(bookElem) &&
+                        bookElem.descendantElementStream(hasName(NS, "Author"))
                                 .anyMatch(authorIsJenniferWidom);
 
         Set<String> bookTitlesCoauthoredByJenniferWidom =
-                rootElement().childElementStream(Element.hasName(NS, "Book"))
+                rootElement().childElementStream(hasName(NS, "Book"))
                         .filter(bookCowrittenByJenniferWidom)
-                        .flatMap(e -> e.childElementStream(Element.hasName(NS, "Title")))
+                        .flatMap(e -> e.childElementStream(hasName(NS, "Title")))
                         .map(Element::text)
                         .collect(Collectors.toSet());
 
@@ -363,9 +365,9 @@ class SaxonEquivalenceTests {
         );
 
         Set<String> bookTitlesCoauthoredByJenniferWidom2 =
-                rootElement().descendantOrSelfElementStream(Element.hasName(NS, "Book"))
+                rootElement().descendantOrSelfElementStream(hasName(NS, "Book"))
                         .filter(bookCowrittenByJenniferWidom)
-                        .flatMap(e -> e.descendantOrSelfElementStream(Element.hasName(NS, "Title")))
+                        .flatMap(e -> e.descendantOrSelfElementStream(hasName(NS, "Title")))
                         .map(Element::text)
                         .collect(Collectors.toSet());
 
@@ -414,14 +416,14 @@ class SaxonEquivalenceTests {
     @Test
     void testQueryAuthorNames() {
         Function<Element, String> getAuthorName = authorElem -> {
-            PreconditionUtil.checkArgument(Element.hasName(NS, "Author").test(authorElem));
+            PreconditionUtil.checkArgument(hasName(NS, "Author").test(authorElem));
 
-            String firstName = authorElem.childElementStream(Element.hasName(NS, "First_Name"))
+            String firstName = authorElem.childElementStream(hasName(NS, "First_Name"))
                     .findFirst()
                     .map(Element::text)
                     .orElse("");
 
-            String lastName = authorElem.childElementStream(Element.hasName(NS, "Last_Name"))
+            String lastName = authorElem.childElementStream(hasName(NS, "Last_Name"))
                     .findFirst()
                     .map(Element::text)
                     .orElse("");
@@ -430,7 +432,7 @@ class SaxonEquivalenceTests {
         };
 
         Set<String> authorNames = rootElement()
-                .descendantElementStream(Element.hasName(NS, "Author"))
+                .descendantElementStream(hasName(NS, "Author"))
                 .map(getAuthorName)
                 .collect(Collectors.toSet());
 
@@ -440,7 +442,7 @@ class SaxonEquivalenceTests {
         );
 
         Set<String> authorNames2 = rootElement()
-                .topmostDescendantOrSelfElementStream(Element.hasName(NS, "Author"))
+                .topmostDescendantOrSelfElementStream(hasName(NS, "Author"))
                 .map(getAuthorName)
                 .collect(Collectors.toSet());
 
@@ -484,19 +486,19 @@ class SaxonEquivalenceTests {
     @Test
     void testQueryBookIsbnsCoauthoredByJenniferWidom() {
         Predicate<Element> authorIsJenniferWidom = authorElem ->
-                Element.hasName(NS, "Author").test(authorElem) &&
-                        authorElem.childElementStream(Element.hasName(NS, "First_Name"))
+                hasName(NS, "Author").test(authorElem) &&
+                        authorElem.childElementStream(hasName(NS, "First_Name"))
                                 .anyMatch(Element.hasOnlyTextAfterStripping("Jennifer")) &&
-                        authorElem.childElementStream(Element.hasName(NS, "Last_Name"))
+                        authorElem.childElementStream(hasName(NS, "Last_Name"))
                                 .anyMatch(Element.hasOnlyTextAfterStripping("Widom"));
 
         Predicate<Element> bookCowrittenByJenniferWidom = bookElem ->
-                Element.hasName(NS, "Book").test(bookElem) &&
-                        bookElem.descendantElementStream(Element.hasName(NS, "Author"))
+                hasName(NS, "Book").test(bookElem) &&
+                        bookElem.descendantElementStream(hasName(NS, "Author"))
                                 .anyMatch(authorIsJenniferWidom);
 
         Set<String> bookIsbnsCoauthoredByJenniferWidom =
-                rootElement().childElementStream(Element.hasName(NS, "Book"))
+                rootElement().childElementStream(hasName(NS, "Book"))
                         .filter(bookCowrittenByJenniferWidom)
                         .map(e -> e.attribute(new QName("ISBN")))
                         .collect(Collectors.toSet());
@@ -507,7 +509,7 @@ class SaxonEquivalenceTests {
         );
 
         Set<String> bookIsbnsCoauthoredByJenniferWidom2 =
-                rootElement().topmostDescendantOrSelfElementStream(Element.hasName(NS, "Book"))
+                rootElement().topmostDescendantOrSelfElementStream(hasName(NS, "Book"))
                         .filter(bookCowrittenByJenniferWidom)
                         .map(e -> e.attribute(new QName("ISBN")))
                         .collect(Collectors.toSet());
@@ -553,9 +555,9 @@ class SaxonEquivalenceTests {
     @Test
     void testQueryFebruaryMagazines() {
         List<String> februaryMagazineTitles = rootElement()
-                .childElementStream(Element.hasName(NS, "Magazine"))
-                .filter(Element.hasAttributeValue("Month", "February"))
-                .flatMap(e -> e.childElementStream(Element.hasName(NS, "Title")))
+                .childElementStream(hasName(NS, "Magazine"))
+                .filter(hasAttributeValue("Month", "February"))
+                .flatMap(e -> e.childElementStream(hasName(NS, "Title")))
                 .map(Element::text)
                 .toList();
 
@@ -565,9 +567,9 @@ class SaxonEquivalenceTests {
         );
 
         List<String> februaryMagazineTitles2 = rootElement()
-                .topmostDescendantOrSelfElementStream(Element.hasName(NS, "Magazine"))
-                .filter(Element.hasAttributeValue("Month", "February"))
-                .flatMap(e -> e.descendantOrSelfElementStream(Element.hasName(NS, "Title")))
+                .topmostDescendantOrSelfElementStream(hasName(NS, "Magazine"))
+                .filter(hasAttributeValue("Month", "February"))
+                .flatMap(e -> e.descendantOrSelfElementStream(hasName(NS, "Title")))
                 .map(Element::text)
                 .toList();
 

@@ -701,59 +701,6 @@ public class GreenNodeBuilders {
 
         // Element predicates
 
-        public static Predicate<ElementBuilder> hasName(QName name) {
-            return e -> e.name().equals(name);
-        }
-
-        public static Predicate<ElementBuilder> hasName(String namespace, String localName) {
-            return e -> e.name().getNamespaceURI().equals(namespace) && e.name().getLocalPart().equals(localName);
-        }
-
-        public static Predicate<ElementBuilder> hasName(String noNamespaceName) {
-            return hasName(XMLConstants.NULL_NS_URI, noNamespaceName);
-        }
-
-        public static Predicate<ElementBuilder> hasLocalName(String localName) {
-            return e -> e.name().getLocalPart().equals(localName);
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeWithName(QName attrName) {
-            return e -> e.attributeOption(attrName).isPresent();
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeWithName(String attrNamespace, String attrLocalName) {
-            return hasAttributeWithName(new QName(attrNamespace, attrLocalName));
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeWithName(String attrNoNamespaceName) {
-            return hasAttributeWithName(new QName(attrNoNamespaceName));
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(QName attrName, Predicate<String> attrValuePredicate) {
-            return e -> e.attributes().entrySet().stream()
-                    .anyMatch(kv -> kv.getKey().equals(attrName) && attrValuePredicate.test(kv.getValue()));
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(String attrNamespace, String attrLocalName, Predicate<String> attrValuePredicate) {
-            return hasAttributeValue(new QName(attrNamespace, attrLocalName), attrValuePredicate);
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(String attrNoNamespaceName, Predicate<String> attrValuePredicate) {
-            return hasAttributeValue(new QName(attrNoNamespaceName), attrValuePredicate);
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(QName attrName, String attrValue) {
-            return hasAttributeValue(attrName, s -> s.equals(attrValue));
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(String attrNamespace, String attrLocalName, String attrValue) {
-            return hasAttributeValue(new QName(attrNamespace, attrLocalName), attrValue);
-        }
-
-        public static Predicate<ElementBuilder> hasAttributeValue(String attrNoNamespaceName, String attrValue) {
-            return hasAttributeValue(new QName(attrNoNamespaceName), attrValue);
-        }
-
         public static Predicate<ElementBuilder> hasOnlyText(Predicate<String> textPredicate) {
             return e -> e.children().stream().allMatch(ch -> ch instanceof TextBuilder) &&
                     textPredicate.test(e.text());

@@ -34,7 +34,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static eu.cdevreeze.yaidom4j.dom.Element.hasName;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -72,11 +72,11 @@ class TemplatingExampleTest {
                         .transformChildElements(cdElem ->
                                 GreenNodeBuilders.elem("tr")
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
+                                                cdElem.childElementStream(hasName("title"))
                                                         .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+                                                cdElem.childElementStream(hasName("artist"))
                                                         .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                         ).build();
@@ -84,12 +84,12 @@ class TemplatingExampleTest {
         GreenNodes.Element tableExtractedFromHtml =
                 transformChildElementsToNodeLists(
                         GreenNodeBuilders.ElementBuilder.of(htmlElement)
-                                .descendantElementStream(GreenNodeBuilders.ElementBuilder.hasName("table"))
+                                .descendantElementStream(hasName("table"))
                                 .findFirst()
                                 .orElseThrow()
                                 .withAttributes(Map.of()),
                         che ->
-                                che.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("th")).findAny().isEmpty() ?
+                                che.childElementStream(hasName("th")).findAny().isEmpty() ?
                                         List.of(che) :
                                         List.of()
                 ).build();
@@ -120,11 +120,11 @@ class TemplatingExampleTest {
                         .transformChildElements(cdElem ->
                                 GreenNodeBuilders.elem("tr")
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
+                                                cdElem.childElementStream(hasName("title"))
                                                         .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+                                                cdElem.childElementStream(hasName("artist"))
                                                         .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                         ).build();
@@ -132,12 +132,12 @@ class TemplatingExampleTest {
         GreenNodes.Element tableExtractedFromHtml =
                 transformChildElementsToNodeLists(
                         GreenNodeBuilders.ElementBuilder.of(htmlElement)
-                                .descendantElementStream(GreenNodeBuilders.ElementBuilder.hasName("table"))
+                                .descendantElementStream(hasName("table"))
                                 .findFirst()
                                 .orElseThrow()
                                 .withAttributes(Map.of()),
                         che ->
-                                che.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("th")).findAny().isEmpty() ?
+                                che.childElementStream(hasName("th")).findAny().isEmpty() ?
                                         List.of(che) :
                                         List.of()
                 ).build();
@@ -174,7 +174,7 @@ class TemplatingExampleTest {
         Set<String> titlesFromHtml =
                 htmlElement.descendantElementStream()
                         .filter(e -> e.text().contains("Title:"))
-                        .map(e -> e.childElementStream(GreenNodes.Element.hasName("span")).findFirst()
+                        .map(e -> e.childElementStream(hasName("span")).findFirst()
                                 .orElseThrow().text())
                         .collect(Collectors.toSet());
 
@@ -197,7 +197,7 @@ class TemplatingExampleTest {
                                                         .plusChild(GreenNodeBuilders.elem("th").withText("Artist"))
                                         )
                                         .plusChildren(
-                                                catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
+                                                catalogElement.childElementStream(hasName("cd"))
                                                         .map(this::transformCdElement)
                                                         .collect(Collectors.toUnmodifiableList())
                                         )
@@ -221,9 +221,9 @@ class TemplatingExampleTest {
                                                         .plusChild(GreenNodeBuilders.elem("th").withText("Artist"))
                                         )
                                         .plusChildren(
-                                                catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
+                                                catalogElement.childElementStream(hasName("cd"))
                                                         .sorted(Comparator.comparing(
-                                                                cdElem -> cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+                                                                cdElem -> cdElem.childElementStream(hasName("artist"))
                                                                         .findAny().orElseThrow().text()
                                                         ))
                                                         .map(this::transformCdElement)
@@ -241,7 +241,7 @@ class TemplatingExampleTest {
                         GreenNodeBuilders.elem("body")
                                 .plusChild(GreenNodeBuilders.elem("h2").withText("My CD Collection"))
                                 .plusChildren(
-                                        catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
+                                        catalogElement.childElementStream(hasName("cd"))
                                                 .map(this::mapCdElemToParagraph)
                                                 .collect(Collectors.toUnmodifiableList())
                                 )
@@ -251,9 +251,9 @@ class TemplatingExampleTest {
     private GreenNodeBuilders.ElementBuilder transformCdElement(GreenNodeBuilders.ElementBuilder cdElement) {
         PreconditionUtil.checkArgument(cdElement.name().equals(new QName("cd")));
 
-        String title = cdElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
+        String title = cdElement.childElementStream(hasName("title"))
                 .findFirst().orElseThrow().text();
-        String artist = cdElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+        String artist = cdElement.childElementStream(hasName("artist"))
                 .findFirst().orElseThrow().text();
         return GreenNodeBuilders.elem("tr")
                 .plusChild(
@@ -270,9 +270,9 @@ class TemplatingExampleTest {
         return GreenNodeBuilders.elem("p")
                 .plusChildren(
                         transformChildElementsToNodeLists(cdElement, e -> {
-                            if (GreenNodeBuilders.ElementBuilder.hasName("title").test(e)) {
+                            if (hasName("title").test(e)) {
                                 return mapTitleElemToNodes(e);
-                            } else if (GreenNodeBuilders.ElementBuilder.hasName("artist").test(e)) {
+                            } else if (hasName("artist").test(e)) {
                                 return mapArtistElemToNodes(e);
                             } else {
                                 return List.of();

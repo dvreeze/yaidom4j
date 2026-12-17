@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import static eu.cdevreeze.yaidom4j.dom.Element.hasName;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
