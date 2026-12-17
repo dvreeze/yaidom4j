@@ -60,12 +60,12 @@ class GreenTreeBookQueryTests extends AbstractBookQueryTests<GreenNodes.Element>
 
     @Override
     protected Function<String, Predicate<GreenNodes.Element>> hasOnlyText() {
-        return GreenNodes.Element::hasOnlyText;
+        return s -> (Predicate<GreenNodes.Element>) (e -> ElementPredicates.hasOnlyText(s).test(e));
     }
 
     @Override
     protected Function<String, Predicate<GreenNodes.Element>> hasOnlyTextAfterStripping() {
-        return GreenNodes.Element::hasOnlyTextAfterStripping;
+        return s -> (Predicate<GreenNodes.Element>) (e -> ElementPredicates.hasOnlyTextAfterStripping(s).test(e));
     }
 
     @Override

@@ -469,21 +469,6 @@ public class GreenClarkNodes {
                             .toList()
             );
         }
-
-        // Element predicates
-
-        public static Predicate<Element> hasOnlyText(Predicate<String> textPredicate) {
-            return e -> e.children().stream().allMatch(ch -> ch instanceof Text) &&
-                    textPredicate.test(e.text());
-        }
-
-        public static Predicate<Element> hasOnlyText(String text) {
-            return hasOnlyText(s -> s.equals(text));
-        }
-
-        public static Predicate<Element> hasOnlyTextAfterStripping(String text) {
-            return hasOnlyText(s -> s.strip().equals(text));
-        }
     }
 
     // Node creation API

@@ -22,6 +22,7 @@ import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.io.DocumentConsumingSaxEventGenerator;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
+import eu.cdevreeze.yaidom4j.queryapi.ElementPredicates;
 import net.sf.saxon.BasicTransformerFactory;
 import net.sf.saxon.event.PipelineConfiguration;
 import net.sf.saxon.event.ReceivingContentHandler;
@@ -339,9 +340,9 @@ class SaxonEquivalenceTests {
         Predicate<Element> authorIsJenniferWidom = authorElem ->
                 hasName(NS, "Author").test(authorElem) &&
                         authorElem.childElementStream(hasName(NS, "First_Name"))
-                                .anyMatch(Element.hasOnlyText("Jennifer")) &&
+                                .anyMatch(ElementPredicates.hasOnlyText("Jennifer")) &&
                         authorElem.childElementStream(hasName(NS, "Last_Name"))
-                                .anyMatch(Element.hasOnlyText("Widom"));
+                                .anyMatch(ElementPredicates.hasOnlyText("Widom"));
 
         Predicate<Element> bookCowrittenByJenniferWidom = bookElem ->
                 hasName(NS, "Book").test(bookElem) &&
@@ -488,9 +489,9 @@ class SaxonEquivalenceTests {
         Predicate<Element> authorIsJenniferWidom = authorElem ->
                 hasName(NS, "Author").test(authorElem) &&
                         authorElem.childElementStream(hasName(NS, "First_Name"))
-                                .anyMatch(Element.hasOnlyTextAfterStripping("Jennifer")) &&
+                                .anyMatch(ElementPredicates.hasOnlyTextAfterStripping("Jennifer")) &&
                         authorElem.childElementStream(hasName(NS, "Last_Name"))
-                                .anyMatch(Element.hasOnlyTextAfterStripping("Widom"));
+                                .anyMatch(ElementPredicates.hasOnlyTextAfterStripping("Widom"));
 
         Predicate<Element> bookCowrittenByJenniferWidom = bookElem ->
                 hasName(NS, "Book").test(bookElem) &&

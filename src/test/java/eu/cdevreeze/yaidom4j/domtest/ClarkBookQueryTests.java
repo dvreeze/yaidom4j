@@ -61,12 +61,12 @@ class ClarkBookQueryTests extends AbstractBookQueryTests<GreenClarkNodes.Element
 
     @Override
     protected Function<String, Predicate<GreenClarkNodes.Element>> hasOnlyText() {
-        return GreenClarkNodes.Element::hasOnlyText;
+        return s -> (Predicate<GreenClarkNodes.Element>) (e -> ElementPredicates.hasOnlyText(s).test(e));
     }
 
     @Override
     protected Function<String, Predicate<GreenClarkNodes.Element>> hasOnlyTextAfterStripping() {
-        return GreenClarkNodes.Element::hasOnlyTextAfterStripping;
+        return s -> (Predicate<GreenClarkNodes.Element>) (e -> ElementPredicates.hasOnlyTextAfterStripping(s).test(e));
     }
 
     @Override

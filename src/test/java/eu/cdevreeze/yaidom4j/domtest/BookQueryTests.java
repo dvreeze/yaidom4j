@@ -62,12 +62,12 @@ class BookQueryTests extends AbstractBookQueryTests<Element> {
 
     @Override
     protected Function<String, Predicate<Element>> hasOnlyText() {
-        return Element::hasOnlyText;
+        return s -> (Predicate<Element>) (e -> ElementPredicates.hasOnlyText(s).test(e));
     }
 
     @Override
     protected Function<String, Predicate<Element>> hasOnlyTextAfterStripping() {
-        return Element::hasOnlyTextAfterStripping;
+        return s -> (Predicate<Element>) (e -> ElementPredicates.hasOnlyTextAfterStripping(s).test(e));
     }
 
     @Override

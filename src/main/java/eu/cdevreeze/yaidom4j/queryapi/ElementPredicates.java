@@ -83,4 +83,16 @@ public class ElementPredicates {
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(String attrNoNamespaceName, String attrValue) {
         return hasAttributeValue(new QName(attrNoNamespaceName), attrValue);
     }
+
+    public static Predicate<GreenTreeElementApi<?>> hasOnlyText(Predicate<String> textPredicate) {
+        return e -> e.hasOnlyTextChild() && textPredicate.test(e.text());
+    }
+
+    public static Predicate<GreenTreeElementApi<?>> hasOnlyText(String text) {
+        return hasOnlyText(s -> s.equals(text));
+    }
+
+    public static Predicate<GreenTreeElementApi<?>> hasOnlyTextAfterStripping(String text) {
+        return hasOnlyText(s -> s.strip().equals(text));
+    }
 }

@@ -703,21 +703,6 @@ public class GreenNodeBuilders {
                     element.childStream().map(NodeBuilder::of).map(NodeBuilder::asCanBeChildBuilder).toList()
             );
         }
-
-        // Element predicates
-
-        public static Predicate<ElementBuilder> hasOnlyText(Predicate<String> textPredicate) {
-            return e -> e.children().stream().allMatch(ch -> ch instanceof TextBuilder) &&
-                    textPredicate.test(e.text());
-        }
-
-        public static Predicate<ElementBuilder> hasOnlyText(String text) {
-            return hasOnlyText(s -> s.equals(text));
-        }
-
-        public static Predicate<ElementBuilder> hasOnlyTextAfterStripping(String text) {
-            return hasOnlyText(s -> s.strip().equals(text));
-        }
     }
 
     // Node creation API
