@@ -44,7 +44,11 @@ public interface GreenTreeElementApi<E extends GreenTreeElementApi<E>> {
 
     String attribute(QName attrName);
 
-    boolean hasOnlyTextChild();
+    /**
+     * Returns true if there are no other child nodes than text nodes.
+     * There should be at most one text node in that case, but this is not guaranteed for all element implementations.
+     */
+    boolean hasOnlyTextChildren();
 
     /**
      * Returns the concatenated text of the text child(ren) (ignoring other child nodes than text nodes)

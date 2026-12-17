@@ -142,7 +142,7 @@ public final class Element implements CanBeChild, ElementApi<Element> {
     }
 
     @Override
-    public boolean hasOnlyTextChild() {
+    public boolean hasOnlyTextChildren() {
         return childStream().allMatch(n -> n instanceof Text);
     }
 

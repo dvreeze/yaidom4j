@@ -85,7 +85,7 @@ public class ElementPredicates {
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasOnlyText(Predicate<String> textPredicate) {
-        return e -> e.hasOnlyTextChild() && textPredicate.test(e.text());
+        return e -> e.hasOnlyTextChildren() && textPredicate.test(e.text());
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasOnlyText(String text) {
