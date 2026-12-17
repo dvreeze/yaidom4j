@@ -427,105 +427,6 @@ public class GreenNodes {
             );
         }
 
-        /**
-         * Functionally updates the name of this element.
-         * <p>
-         * When calling this function, make sure to first add a namespace binding if needed.
-         * The safest way to do that is calling method {@link Element#withParentScopeIgnoringDefaultNS(NamespaceScope)},
-         * if the parameter name's prefix has not already been bound to another namespace.
-         */
-        public Element withName(QName newName) {
-            return new Element(newName, attributes(), namespaceScope(), children());
-        }
-
-        /**
-         * Functionally updates this element by replacing the collection of child nodes.
-         * <p>
-         * When calling this function, take care to align the in-scope namespaces in order to
-         * prevent invalid XML 1.0 from being created. After all, prefixed namespace undeclarations
-         * are not allowed in XML 1.0.
-         */
-        public Element withChildren(List<CanBeChild> newChildren) {
-            return new Element(
-                    name(),
-                    attributes(),
-                    namespaceScope(),
-                    List.copyOf(newChildren)
-            );
-        }
-
-        public Element plusChild(CanBeChild newChild) {
-            return withChildren(
-                    Stream.concat(children.stream(), Stream.of(newChild)).toList()
-            );
-        }
-
-        public Element plusChildren(List<CanBeChild> newChildren) {
-            return withChildren(
-                    Stream.concat(children.stream(), newChildren.stream()).toList()
-            );
-        }
-
-        /**
-         * Convenience method to set a Text child as the only child node
-         */
-        public Element withText(String textValue) {
-            return withChildren(List.of(new Text(textValue)));
-        }
-
-        /**
-         * Convenience method to add a Text child
-         */
-        public Element plusText(String textValue) {
-            return plusChild(new Text(textValue));
-        }
-
-        /**
-         * Functionally updates this element by replacing the collection of attributes.
-         * <p>
-         * For prefixed attributes, take care to use only prefixes that are in scope.
-         */
-        public Element withAttributes(Map<QName, String> newAttributes) {
-            return new Element(
-                    name(),
-                    Map.copyOf(newAttributes),
-                    namespaceScope(),
-                    children()
-            );
-        }
-
-        public Element plusAttribute(QName attrName, String attrValue) {
-            Map<QName, String> newAttributes = new HashMap<>(attributes());
-            newAttributes.put(attrName, attrValue);
-            return withAttributes(Map.copyOf(newAttributes));
-        }
-
-        public Element transformChildElements(UnaryOperator<Element> f) {
-            return withChildren(
-                    children.stream().map(ch ->
-                            switch (ch) {
-                                case Element e -> f.apply(e);
-                                default -> ch;
-                            }
-                    ).toList()
-            );
-        }
-
-        public Element transformDescendantOrSelfElements(UnaryOperator<Element> f) {
-            // Recursion
-            Element descendantResult =
-                    transformChildElements(che -> che.transformDescendantOrSelfElements(f));
-            return f.apply(descendantResult);
-        }
-
-        public Element transformDescendantElements(UnaryOperator<Element> f) {
-            return transformChildElements(che -> che.transformDescendantOrSelfElements(f));
-        }
-
-        public Element transformSelfElement(UnaryOperator<Element> f) {
-            return f.apply(this);
-        }
-
         @Override
         public GreenClarkNodes.Element toGreenClarkNode() {
             return new GreenClarkNodes.Element(
@@ -539,31 +440,6 @@ public class GreenNodes {
 
         // Custom element transformations
 
-        /**
-         * Returns the "same element", except that there are no prefixed namespace un-declarations
-         * (which are not allowed in XML 1.0), and the given parent scope (without its default
-         * namespace, if any) is taken as the "starting point". If this element is valid in XML 1.0,
-         * then this element and its descendant elements will (functionally) get the extra (non-empty)
-         * prefixes in the parent scope that do not conflict with the element's own namespace scope.
-         */
-        public Element withParentScopeIgnoringDefaultNS(NamespaceScope parentScope) {
-            NamespaceScope newScope =
-                    parentScope.withoutDefaultNamespace().resolve(namespaceScope().inScopeNamespaces());
-
-            // The namespace scope additions are completely safe:
-            PreconditionUtil.checkArgument(namespaceScope().subScopeOf(newScope));
-            PreconditionUtil.checkArgument(namespaceScope().defaultNamespaceOption().equals(newScope.defaultNamespaceOption()));
-
-            // Recursion
-            return new Element(name(), attributes(), newScope, children())
-                    .transformChildElements(che -> che.withParentScopeIgnoringDefaultNS(newScope));
-        }
-
-        @Deprecated
-        public Element withParentAttributeScope(NamespaceScope parentScope) {
-            return withParentScopeIgnoringDefaultNS(parentScope);
-        }
-
         public Element removeInterElementWhitespace() {
             // Naive implementation
             boolean hasElementChild = children.stream().anyMatch(Node::isElement);
@@ -575,7 +451,7 @@ public class GreenNodes {
                             children.stream().filter(ch -> !(ch instanceof Text)).toList() :
                             children;
 
-            return withChildren(
+            var adaptedChildren =
                     filteredChildren.stream()
                             .map(ch -> {
                                 if (ch instanceof Element che) {
@@ -585,8 +461,9 @@ public class GreenNodes {
                                     return ch;
                                 }
                             })
-                            .toList()
-            );
+                            .toList();
+
+            return new Element(name(), attributes(), namespaceScope(), adaptedChildren);
         }
 
         // Element predicates
@@ -656,50 +533,5 @@ public class GreenNodes {
         public static Predicate<Element> hasOnlyTextAfterStripping(String text) {
             return hasOnlyText(s -> s.strip().equals(text));
         }
-    }
-
-    // Node creation API
-
-    public static Document doc() {
-        return new Document(Optional.empty(), List.of());
-    }
-
-    public static Document doc(URI docUri) {
-        return new Document(Optional.of(docUri), List.of());
-    }
-
-    /**
-     * Creates an empty Element node. If the element name has a namespace, the prefix and namespace
-     * make up the one-element namespace scope of the created element. Otherwise, the namespace scope
-     * of the element is empty.
-     * <p>
-     * Consider calling {@link Element#withParentScopeIgnoringDefaultNS(NamespaceScope)} on the result
-     * to safely add prefix-namespace bindings.
-     */
-    public static Element elem(QName name) {
-        return new Element(
-                name,
-                Map.of(),
-                name.getNamespaceURI().isEmpty() ?
-                        NamespaceScope.empty() :
-                        NamespaceScope.of(name.getPrefix(), name.getNamespaceURI()),
-                List.of()
-        );
-    }
-
-    public static Element elem(String noNamespaceName) {
-        return elem(new QName(noNamespaceName));
-    }
-
-    public static Text text(String value) {
-        return new Text(value);
-    }
-
-    public static Comment comment(String value) {
-        return new Comment(value);
-    }
-
-    public static ProcessingInstruction pi(String target, String data) {
-        return new ProcessingInstruction(target, data);
     }
 }

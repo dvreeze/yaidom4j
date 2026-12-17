@@ -16,6 +16,7 @@
 
 package eu.cdevreeze.yaidom4j.misc;
 
+import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -44,14 +45,14 @@ class UpdateTest {
     void testUpdateChildElements() {
         GreenNodes.Element element = createElement("/ones.xml");
 
-        GreenNodes.Element updatedElement = element.transformChildElements(e ->
-                new GreenNodes.Element(
+        GreenNodes.Element updatedElement = GreenNodeBuilders.ElementBuilder.of(element).transformChildElements(e ->
+                new GreenNodeBuilders.ElementBuilder(
                         new QName("onesChild"),
                         e.attributes(),
                         e.namespaceScope(),
                         e.children()
                 )
-        );
+        ).build();
 
         assertEquals(
                 Set.of(new QName("onesChild")),
@@ -70,7 +71,9 @@ class UpdateTest {
     void testEquivalentTransformationAndUpdate() {
         GreenNodes.Element element = createElement("/ones.xml");
 
-        GreenNodes.Element updatedElement = element.transformDescendantOrSelfElements(this::addOneToElement);
+        GreenNodes.Element updatedElement = GreenNodeBuilders.ElementBuilder.of(element)
+                .transformDescendantOrSelfElements(this::addOneToElement)
+                .build();
 
         assertTrue(
                 updatedElement.descendantOrSelfElementStream().allMatch(e ->
@@ -79,13 +82,13 @@ class UpdateTest {
         );
     }
 
-    private GreenNodes.Element addOneToElement(GreenNodes.Element elem) {
+    private GreenNodeBuilders.ElementBuilder addOneToElement(GreenNodeBuilders.ElementBuilder elem) {
         if (elem.text().isBlank()) {
             return elem;
         } else {
             return elem.withChildren(
                     List.of(
-                            new GreenNodes.Text(
+                            new GreenNodeBuilders.TextBuilder(
                                     String.valueOf(Integer.parseInt(elem.text()) + 1)
                             )
                     )

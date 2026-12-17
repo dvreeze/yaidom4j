@@ -18,6 +18,7 @@ package eu.cdevreeze.yaidom4j.misc;
 
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
+import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
@@ -57,7 +58,8 @@ class TemplatingExampleTest {
                                 .getResource("/transformationexamples/catalog.xml")).toURI()
                 );
 
-        GreenNodes.Element htmlElement = transform(doc.documentElement().greenTreeNode());
+        GreenNodeBuilders.ElementBuilder docElem = GreenNodeBuilders.ElementBuilder.of(doc.documentElement().greenTreeNode());
+        GreenNodes.Element htmlElement = transform(docElem).build();
 
         if (Boolean.parseBoolean(System.getProperty("debugTemplatingExampleTest"))) {
             DocumentPrinter docPrinter = DocumentPrinters.instance();
@@ -66,30 +68,31 @@ class TemplatingExampleTest {
         }
 
         GreenNodes.Element tableExtractedFromCatalog =
-                doc.documentElement().greenTreeNode().withName(new QName("table"))
+                docElem.withName(new QName("table"))
                         .transformChildElements(cdElem ->
-                                GreenNodes.elem("tr")
+                                GreenNodeBuilders.elem("tr")
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodes.Element.hasName("title"))
-                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChild()).stream().toList()
+                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
+                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodes.Element.hasName("artist"))
-                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChild()).stream().toList()
+                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
-                        );
+                        ).build();
 
         GreenNodes.Element tableExtractedFromHtml =
                 transformChildElementsToNodeLists(
-                        htmlElement.descendantElementStream(GreenNodes.Element.hasName("table"))
+                        GreenNodeBuilders.ElementBuilder.of(htmlElement)
+                                .descendantElementStream(GreenNodeBuilders.ElementBuilder.hasName("table"))
                                 .findFirst()
                                 .orElseThrow()
                                 .withAttributes(Map.of()),
                         che ->
-                                che.childElementStream(GreenNodes.Element.hasName("th")).findAny().isEmpty() ?
+                                che.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("th")).findAny().isEmpty() ?
                                         List.of(che) :
                                         List.of()
-                );
+                ).build();
 
         assertEquals(tableExtractedFromCatalog.toGreenClarkNode(), tableExtractedFromHtml.toGreenClarkNode());
     }
@@ -103,7 +106,8 @@ class TemplatingExampleTest {
                                 .getResource("/transformationexamples/catalog.xml")).toURI()
                 );
 
-        GreenNodes.Element htmlElement = transformSortingOnArtist(doc.documentElement().greenTreeNode());
+        GreenNodeBuilders.ElementBuilder docElem = GreenNodeBuilders.ElementBuilder.of(doc.documentElement().greenTreeNode());
+        GreenNodes.Element htmlElement = transformSortingOnArtist(docElem).build();
 
         if (Boolean.parseBoolean(System.getProperty("debugTemplatingExampleTest"))) {
             DocumentPrinter docPrinter = DocumentPrinters.instance();
@@ -112,30 +116,31 @@ class TemplatingExampleTest {
         }
 
         GreenNodes.Element tableExtractedFromCatalog =
-                doc.documentElement().greenTreeNode().withName(new QName("table"))
+                docElem.withName(new QName("table"))
                         .transformChildElements(cdElem ->
-                                GreenNodes.elem("tr")
+                                GreenNodeBuilders.elem("tr")
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodes.Element.hasName("title"))
-                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChild()).stream().toList()
+                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
+                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
                                         .plusChildren(
-                                                cdElem.childElementStream(GreenNodes.Element.hasName("artist"))
-                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChild()).stream().toList()
+                                                cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
+                                                        .findFirst().map(e -> e.withName(new QName("td")).asCanBeChildBuilder()).stream().toList()
                                         )
-                        );
+                        ).build();
 
         GreenNodes.Element tableExtractedFromHtml =
                 transformChildElementsToNodeLists(
-                        htmlElement.descendantElementStream(GreenNodes.Element.hasName("table"))
+                        GreenNodeBuilders.ElementBuilder.of(htmlElement)
+                                .descendantElementStream(GreenNodeBuilders.ElementBuilder.hasName("table"))
                                 .findFirst()
                                 .orElseThrow()
                                 .withAttributes(Map.of()),
                         che ->
-                                che.childElementStream(GreenNodes.Element.hasName("th")).findAny().isEmpty() ?
+                                che.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("th")).findAny().isEmpty() ?
                                         List.of(che) :
                                         List.of()
-                );
+                ).build();
 
         assertEquals(
                 tableExtractedFromCatalog.toGreenClarkNode().childElementStream().collect(Collectors.toSet()),
@@ -152,7 +157,8 @@ class TemplatingExampleTest {
                                 .getResource("/transformationexamples/catalog.xml")).toURI()
                 );
 
-        GreenNodes.Element htmlElement = transformToParagraphs(doc.documentElement().greenTreeNode());
+        GreenNodeBuilders.ElementBuilder docElem = GreenNodeBuilders.ElementBuilder.of(doc.documentElement().greenTreeNode());
+        GreenNodes.Element htmlElement = transformToParagraphs(docElem).build();
 
         if (Boolean.parseBoolean(System.getProperty("debugTemplatingExampleTest"))) {
             DocumentPrinter docPrinter = DocumentPrinters.instance();
@@ -175,23 +181,23 @@ class TemplatingExampleTest {
         assertEquals(titlesFromCatalog, titlesFromHtml);
     }
 
-    GreenNodes.Element transform(GreenNodes.Element catalogElement) {
+    GreenNodeBuilders.ElementBuilder transform(GreenNodeBuilders.ElementBuilder catalogElement) {
         PreconditionUtil.checkArgument(catalogElement.name().equals(new QName("catalog")));
 
-        return GreenNodes.elem("html")
-                .plusChild(GreenNodes.elem("body")
-                        .plusChild(GreenNodes.elem("h2").withText("My CD Collection"))
+        return GreenNodeBuilders.elem("html")
+                .plusChild(GreenNodeBuilders.elem("body")
+                        .plusChild(GreenNodeBuilders.elem("h2").withText("My CD Collection"))
                         .plusChild(
-                                GreenNodes.elem("table")
+                                GreenNodeBuilders.elem("table")
                                         .plusAttribute(new QName("border"), "1")
                                         .plusChild(
-                                                GreenNodes.elem("tr")
+                                                GreenNodeBuilders.elem("tr")
                                                         .plusAttribute(new QName("bgcolor"), "#9acd32")
-                                                        .plusChild(GreenNodes.elem("th").withText("Title"))
-                                                        .plusChild(GreenNodes.elem("th").withText("Artist"))
+                                                        .plusChild(GreenNodeBuilders.elem("th").withText("Title"))
+                                                        .plusChild(GreenNodeBuilders.elem("th").withText("Artist"))
                                         )
                                         .plusChildren(
-                                                catalogElement.childElementStream(GreenNodes.Element.hasName("cd"))
+                                                catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
                                                         .map(this::transformCdElement)
                                                         .collect(Collectors.toUnmodifiableList())
                                         )
@@ -199,25 +205,25 @@ class TemplatingExampleTest {
                 );
     }
 
-    GreenNodes.Element transformSortingOnArtist(GreenNodes.Element catalogElement) {
+    GreenNodeBuilders.ElementBuilder transformSortingOnArtist(GreenNodeBuilders.ElementBuilder catalogElement) {
         PreconditionUtil.checkArgument(catalogElement.name().equals(new QName("catalog")));
 
-        return GreenNodes.elem("html")
-                .plusChild(GreenNodes.elem("body")
-                        .plusChild(GreenNodes.elem("h2").withText("My CD Collection"))
+        return GreenNodeBuilders.elem("html")
+                .plusChild(GreenNodeBuilders.elem("body")
+                        .plusChild(GreenNodeBuilders.elem("h2").withText("My CD Collection"))
                         .plusChild(
-                                GreenNodes.elem("table")
+                                GreenNodeBuilders.elem("table")
                                         .plusAttribute(new QName("border"), "1")
                                         .plusChild(
-                                                GreenNodes.elem("tr")
+                                                GreenNodeBuilders.elem("tr")
                                                         .plusAttribute(new QName("bgcolor"), "#9acd32")
-                                                        .plusChild(GreenNodes.elem("th").withText("Title"))
-                                                        .plusChild(GreenNodes.elem("th").withText("Artist"))
+                                                        .plusChild(GreenNodeBuilders.elem("th").withText("Title"))
+                                                        .plusChild(GreenNodeBuilders.elem("th").withText("Artist"))
                                         )
                                         .plusChildren(
-                                                catalogElement.childElementStream(GreenNodes.Element.hasName("cd"))
+                                                catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
                                                         .sorted(Comparator.comparing(
-                                                                cdElem -> cdElem.childElementStream(GreenNodes.Element.hasName("artist"))
+                                                                cdElem -> cdElem.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
                                                                         .findAny().orElseThrow().text()
                                                         ))
                                                         .map(this::transformCdElement)
@@ -227,46 +233,46 @@ class TemplatingExampleTest {
                 );
     }
 
-    GreenNodes.Element transformToParagraphs(GreenNodes.Element catalogElement) {
+    GreenNodeBuilders.ElementBuilder transformToParagraphs(GreenNodeBuilders.ElementBuilder catalogElement) {
         PreconditionUtil.checkArgument(catalogElement.name().equals(new QName("catalog")));
 
-        return GreenNodes.elem("html")
+        return GreenNodeBuilders.elem("html")
                 .plusChild(
-                        GreenNodes.elem("body")
-                                .plusChild(GreenNodes.elem("h2").withText("My CD Collection"))
+                        GreenNodeBuilders.elem("body")
+                                .plusChild(GreenNodeBuilders.elem("h2").withText("My CD Collection"))
                                 .plusChildren(
-                                        catalogElement.childElementStream(GreenNodes.Element.hasName("cd"))
+                                        catalogElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("cd"))
                                                 .map(this::mapCdElemToParagraph)
                                                 .collect(Collectors.toUnmodifiableList())
                                 )
                 );
     }
 
-    private GreenNodes.Element transformCdElement(GreenNodes.Element cdElement) {
+    private GreenNodeBuilders.ElementBuilder transformCdElement(GreenNodeBuilders.ElementBuilder cdElement) {
         PreconditionUtil.checkArgument(cdElement.name().equals(new QName("cd")));
 
-        String title = cdElement.childElementStream(GreenNodes.Element.hasName("title"))
+        String title = cdElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("title"))
                 .findFirst().orElseThrow().text();
-        String artist = cdElement.childElementStream(GreenNodes.Element.hasName("artist"))
+        String artist = cdElement.childElementStream(GreenNodeBuilders.ElementBuilder.hasName("artist"))
                 .findFirst().orElseThrow().text();
-        return GreenNodes.elem("tr")
+        return GreenNodeBuilders.elem("tr")
                 .plusChild(
-                        GreenNodes.elem("td").withText(title)
+                        GreenNodeBuilders.elem("td").withText(title)
                 )
                 .plusChild(
-                        GreenNodes.elem("td").withText(artist)
+                        GreenNodeBuilders.elem("td").withText(artist)
                 );
     }
 
-    private GreenNodes.Element mapCdElemToParagraph(GreenNodes.Element cdElement) {
+    private GreenNodeBuilders.ElementBuilder mapCdElemToParagraph(GreenNodeBuilders.ElementBuilder cdElement) {
         PreconditionUtil.checkArgument(cdElement.name().equals(new QName("cd")));
 
-        return GreenNodes.elem("p")
+        return GreenNodeBuilders.elem("p")
                 .plusChildren(
                         transformChildElementsToNodeLists(cdElement, e -> {
-                            if (GreenNodes.Element.hasName("title").test(e)) {
+                            if (GreenNodeBuilders.ElementBuilder.hasName("title").test(e)) {
                                 return mapTitleElemToNodes(e);
-                            } else if (GreenNodes.Element.hasName("artist").test(e)) {
+                            } else if (GreenNodeBuilders.ElementBuilder.hasName("artist").test(e)) {
                                 return mapArtistElemToNodes(e);
                             } else {
                                 return List.of();
@@ -275,39 +281,40 @@ class TemplatingExampleTest {
                 );
     }
 
-    private List<GreenNodes.Node> mapTitleElemToNodes(GreenNodes.Element titleElement) {
+    private List<GreenNodeBuilders.NodeBuilder> mapTitleElemToNodes(GreenNodeBuilders.ElementBuilder titleElement) {
         PreconditionUtil.checkArgument(titleElement.name().equals(new QName("title")));
 
         return List.of(
-                GreenNodes.text("Title: "),
-                GreenNodes.elem("span")
+                GreenNodeBuilders.text("Title: "),
+                GreenNodeBuilders.elem("span")
                         .withText(titleElement.text())
                         .plusAttribute(new QName("style"), "color:#ff0000"),
-                GreenNodes.elem("br")
+                GreenNodeBuilders.elem("br")
         );
     }
 
-    private List<GreenNodes.Node> mapArtistElemToNodes(GreenNodes.Element artistElement) {
+    private List<GreenNodeBuilders.NodeBuilder> mapArtistElemToNodes(GreenNodeBuilders.ElementBuilder artistElement) {
         PreconditionUtil.checkArgument(artistElement.name().equals(new QName("artist")));
 
         return List.of(
-                GreenNodes.text("Artist: "),
-                GreenNodes.elem("span")
+                GreenNodeBuilders.text("Artist: "),
+                GreenNodeBuilders.elem("span")
                         .withText(artistElement.text())
                         .plusAttribute(new QName("style"), "color:#00ff00"),
-                GreenNodes.elem("br")
+                GreenNodeBuilders.elem("br")
         );
     }
 
-    private GreenNodes.Element transformChildElementsToNodeLists(
-            GreenNodes.Element element,
-            Function<GreenNodes.Element, List<GreenNodes.Node>> f
+    private GreenNodeBuilders.ElementBuilder transformChildElementsToNodeLists(
+            GreenNodeBuilders.ElementBuilder element,
+            Function<GreenNodeBuilders.ElementBuilder, List<GreenNodeBuilders.NodeBuilder>> f
     ) {
         return element.withChildren(
                 element.children()
                         .stream()
                         .flatMap(ch -> switch (ch) {
-                            case GreenNodes.Element che -> f.apply(che).stream().map(GreenNodes.Node::asCanBeChild);
+                            case GreenNodeBuilders.ElementBuilder che ->
+                                    f.apply(che).stream().map(GreenNodeBuilders.NodeBuilder::asCanBeChildBuilder);
                             default -> Stream.of(ch);
                         })
                         .toList()

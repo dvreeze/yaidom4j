@@ -17,6 +17,7 @@
 package eu.cdevreeze.yaidom4j.domtest;
 
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
+import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -129,14 +130,14 @@ class GreenTreeSoapMessageQueryTests {
                         .distinct()
                         .count());
 
-        Element editedSoapMessage = soapMessage.documentElement().withParentScopeIgnoringDefaultNS(
+        Element editedSoapMessage = GreenNodeBuilders.DocumentBuilder.of(soapMessage).documentElement().withParentScopeIgnoringDefaultNS(
                 NamespaceScope.from(Map.of(
                         "env", ENV_NS,
                         "m", M_NS,
                         "n", N_NS,
                         "p", P_NS
                 ))
-        );
+        ).build();
 
         assertEquals(1,
                 editedSoapMessage.descendantOrSelfElementStream()

@@ -19,6 +19,7 @@ package eu.cdevreeze.yaidom4j.misc;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
+import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
@@ -118,14 +119,14 @@ class Base64LargeXmlTests {
                                 new GreenNodes.Document(
                                         Optional.empty(),
                                         List.of(
-                                                wrapperDoc.documentElement().greenTreeNode().transformDescendantElements(
+                                                GreenNodeBuilders.DocumentBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
                                                         e -> e.withChildren(
                                                                 e.children()
                                                                         .stream()
-                                                                        .filter(n -> !(n instanceof GreenNodes.Text))
+                                                                        .filter(n -> !(n instanceof GreenNodeBuilders.TextBuilder))
                                                                         .toList()
                                                         )
-                                                )
+                                                ).build()
                                         )
                                 )
                         )

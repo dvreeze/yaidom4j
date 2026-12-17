@@ -16,6 +16,7 @@
 
 package eu.cdevreeze.yaidom4j.domtest;
 
+import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.CanBeChild;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
@@ -95,7 +96,14 @@ class GreenTreeXbrlInstanceTransformationTests {
                 .toList();
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                instance.element().withChildren(newInstanceChildren)
+                GreenNodeBuilders.ElementBuilder.of(instance.element())
+                        .withChildren(
+                                newInstanceChildren.stream()
+                                        .map(GreenNodeBuilders.NodeBuilder::of)
+                                        .map(GreenNodeBuilders.NodeBuilder::asCanBeChildBuilder)
+                                        .toList()
+                        )
+                        .build()
         );
 
         List<TestGreenTreeXbrlInstances.ItemFact> newFacts =
@@ -115,9 +123,9 @@ class GreenTreeXbrlInstanceTransformationTests {
         assertEquals(instance.element().descendantOrSelfElementStream().count() + 1, newInstance.element().descendantOrSelfElementStream().count());
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance2 = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                newInstance.element().withParentScopeIgnoringDefaultNS(
+                GreenNodeBuilders.ElementBuilder.of(newInstance.element()).withParentScopeIgnoringDefaultNS(
                         instance.element().namespaceScope().resolve("d", ns)
-                )
+                ).build()
         );
 
         assertEquals(1, newInstance2.element().descendantOrSelfElementStream().map(Element::namespaceScope).distinct().count());
@@ -137,7 +145,14 @@ class GreenTreeXbrlInstanceTransformationTests {
                 .toList();
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance3 = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                newInstance.element().withChildren(newInstanceChildren2)
+                GreenNodeBuilders.ElementBuilder.of(newInstance.element())
+                        .withChildren(
+                                newInstanceChildren2.stream()
+                                        .map(GreenNodeBuilders.NodeBuilder::of)
+                                        .map(GreenNodeBuilders.NodeBuilder::asCanBeChildBuilder)
+                                        .toList()
+                        )
+                        .build()
         );
 
         assertNotEquals(newInstance.element().toGreenClarkNode(), newInstance3.element().toGreenClarkNode());
