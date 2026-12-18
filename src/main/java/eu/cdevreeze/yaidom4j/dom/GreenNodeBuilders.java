@@ -37,12 +37,9 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * yaidom4j already fits this API perfectly, because in essence it is roughly based on the XPath Data Model
  * information items (yet simplified), which deeply underlies the Saxon XML processor library.
  * <p>
- * Ignoring well-formedness of elements, it is possible to create element trees that are not namespace-well-formed
- * in XML 1.0. After all, undeclaring namespace prefixes is not allowed in XML 1.0, but this is not enforced
- * when building an element tree using this {@link NodeBuilder} API. It is guaranteed, though, that the own element name
- * and its attribute names are allowed by the in-scope namespaces of the element. When calling method
- * {@link NodeBuilder#build}, the resulting {@link GreenNodes.Node} is guaranteed not to have any prefixed
- * namespace undeclarations.
+ * These "node builders" may contain prefixed namespace undeclarations, which are not allowed in XML 1.0.
+ * Yet once converting these node builders to {@link GreenNodes.Node} trees, those namespace undeclarations
+ * are gone.
  *
  * @author Chris de Vreeze
  */
@@ -720,8 +717,8 @@ public class GreenNodeBuilders {
      * make up the one-element namespace scope of the created element. Otherwise, the namespace scope
      * of the element is empty.
      * <p>
-     * Consider calling {@link ElementBuilder#withParentScopeIgnoringDefaultNS(NamespaceScope)} on the result
-     * to safely add prefix-namespace bindings.
+     * Note that during element builder tree construction prefixed namespace undeclarations may occur.
+     * Once converting them to {@link GreenNodes.Element} trees, those namespace undeclarations are gone.
      */
     public static ElementBuilder elem(QName name) {
         return new ElementBuilder(

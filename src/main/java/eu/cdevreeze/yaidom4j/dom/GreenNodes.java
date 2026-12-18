@@ -31,18 +31,9 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * a small subset of those found in the XPath Data Model. For example, green trees do not know anything
  * about ancestor nodes, and typing information is absent.
  * <p>
- * This class also contains a friendly Node creation API. It is shamelessly copied, adapted and enhanced from
- * <a href="https://www.saxonica.com/html/documentation12/javadoc/net/sf/saxon/sapling/Saplings.html">Saxon Sapling</a>.
- * So credits go to <a href="https://www.saxonica.com">Saxonica</a> for that API. On the other hand,
- * yaidom4j already fits this API perfectly, because in essence it is roughly based on the XPath Data Model
- * information items (yet simplified), which deeply underlies the Saxon XML processor library.
- * <p>
- * Ignoring well-formedness of elements, it is possible to create element trees that are not namespace-well-formed
- * in XML 1.0. After all, undeclaring namespace prefixes is not allowed in XML 1.0, but this is not enforced
- * when building an element tree. It is guaranteed, though, that the own element name and its attribute names are
- * allowed by the in-scope namespaces of the element. As a best practice, when creating an element tree ourselves,
- * consider calling method {@link Element#withParentScopeIgnoringDefaultNS} on the result tree, in order
- * to prevent undeclaring of namespace prefixes.
+ * To create node trees from scratch, use the {@link GreenNodeBuilders} API. When converting the "node builders"
+ * to {@link GreenNodes.Node} trees, namespaces will be added where needed, in order to prevent prefixed
+ * namespace undeclarations. The latter are not allowed in XML 1.0.
  *
  * @author Chris de Vreeze
  */
