@@ -30,10 +30,6 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * are quite relevant. These nodes are inspired by James Clark and his article on
  * <a href="http://www.jclark.com/xml/xmlns.htm">XML Namespaces</a>.
  * <p>
- * Note that it is possible to create a "Clark element" that could not possibly correspond to
- * any "immutable DOM" element that represents valid XML 1.0, due to the latter having prefixed namespace
- * un-declarations, which is not allowed in XML 1.0.
- * <p>
  * If an "immutable DOM" element has namespaces used in element text content or attribute values,
  * and that element is converted to a "Clark element" for easy comparison, consider turning that
  * content with namespace prefixes into "expanded QNames" before converting to a "Clark element".
@@ -469,39 +465,5 @@ public class GreenClarkNodes {
                             .toList()
             );
         }
-    }
-
-    // Node creation API
-
-    public static Document doc() {
-        return new Document(Optional.empty(), List.of());
-    }
-
-    public static Document doc(URI docUri) {
-        return new Document(Optional.of(docUri), List.of());
-    }
-
-    public static Element elem(QName name) {
-        return new Element(
-                name,
-                Map.of(),
-                List.of()
-        );
-    }
-
-    public static Element elem(String noNamespaceName) {
-        return elem(new QName(noNamespaceName));
-    }
-
-    public static Text text(String value) {
-        return new Text(value);
-    }
-
-    public static Comment comment(String value) {
-        return new Comment(value);
-    }
-
-    public static ProcessingInstruction pi(String target, String data) {
-        return new ProcessingInstruction(target, data);
     }
 }
