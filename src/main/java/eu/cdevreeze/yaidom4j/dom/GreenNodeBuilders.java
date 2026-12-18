@@ -525,9 +525,8 @@ public class GreenNodeBuilders {
         /**
          * Functionally updates the name of this element.
          * <p>
-         * When calling this function, make sure to first add a namespace binding if needed.
-         * The safest way to do that is calling method {@link ElementBuilder#withParentScopeIgnoringDefaultNS(NamespaceScope)},
-         * if the parameter name's prefix has not already been bound to another namespace.
+         * The in-scope namespaces are not changed, and that makes this method unsafe if the new
+         * {@link QName} is not allowed by the in-scope namespaces.
          */
         public ElementBuilder withName(QName newName) {
             return new ElementBuilder(newName, attributes(), namespaceScope(), children());
@@ -536,9 +535,7 @@ public class GreenNodeBuilders {
         /**
          * Functionally updates this element by replacing the collection of child nodes.
          * <p>
-         * When calling this function, take care to align the in-scope namespaces in order to
-         * prevent invalid XML 1.0 from being created. After all, prefixed namespace undeclarations
-         * are not allowed in XML 1.0.
+         * Note that this may introduce prefixed namespace undeclarations, which are not allowed in XML 1.0.
          */
         public ElementBuilder withChildren(List<CanBeChildBuilder> newChildren) {
             return new ElementBuilder(
@@ -549,12 +546,18 @@ public class GreenNodeBuilders {
             );
         }
 
+        /**
+         * Functionally adds a child node. See the remarks at {@link ElementBuilder#withChildren}.
+         */
         public ElementBuilder plusChild(CanBeChildBuilder newChild) {
             return withChildren(
                     Stream.concat(children.stream(), Stream.of(newChild)).toList()
             );
         }
 
+        /**
+         * Functionally adds 0 or more child nodes. See the remarks at {@link ElementBuilder#withChildren}.
+         */
         public ElementBuilder plusChildren(List<CanBeChildBuilder> newChildren) {
             return withChildren(
                     Stream.concat(children.stream(), newChildren.stream()).toList()
@@ -566,13 +569,6 @@ public class GreenNodeBuilders {
          */
         public ElementBuilder withText(String textValue) {
             return withChildren(List.of(new TextBuilder(textValue)));
-        }
-
-        /**
-         * Convenience method to add a Text child
-         */
-        public ElementBuilder plusText(String textValue) {
-            return plusChild(new TextBuilder(textValue));
         }
 
         /**
@@ -589,6 +585,9 @@ public class GreenNodeBuilders {
             );
         }
 
+        /**
+         * Functionally adds an attribute. See the remarks at {@link ElementBuilder#withAttributes}.
+         */
         public ElementBuilder plusAttribute(QName attrName, String attrValue) {
             Map<QName, String> newAttributes = new HashMap<>(attributes());
             newAttributes.put(attrName, attrValue);
@@ -693,6 +692,7 @@ public class GreenNodeBuilders {
         // Factories
 
         public static ElementBuilder of(GreenNodes.Element element) {
+            // Recursive
             return new ElementBuilder(
                     element.name(),
                     element.attributes(),

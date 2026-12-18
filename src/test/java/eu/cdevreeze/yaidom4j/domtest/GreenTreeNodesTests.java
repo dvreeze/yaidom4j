@@ -116,7 +116,7 @@ class GreenTreeNodesTests {
                         e.plusChild(
                                 GreenNodeBuilders.elem(new QName(ATOM_NS, "title", ""))
                                         .withParentScopeIgnoringDefaultNS(e.namespaceScope())
-                                        .plusText("Example Feed"))
+                                        .withText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
@@ -128,7 +128,7 @@ class GreenTreeNodesTests {
                                                 e2.plusChild(
                                                         GreenNodeBuilders.elem(new QName(XHTML_NS, "div", "xhtml"))
                                                                 .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
-                                                                .plusText(innerText)
+                                                                .withText(innerText)
                                                 )
                                         )
                         )
@@ -140,7 +140,7 @@ class GreenTreeNodesTests {
                 .transformSelfElement(e ->
                         e.plusChild(GreenNodeBuilders.elem(new QName(ATOM_NS, "title", ""))
                                 .withParentScopeIgnoringDefaultNS(e.namespaceScope())
-                                .plusText("Example Feed"))
+                                .withText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
@@ -154,7 +154,7 @@ class GreenTreeNodesTests {
                                                 e2.plusChild(
                                                         GreenNodeBuilders.elem(new QName(XHTML_NS, "div", ""))
                                                                 .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
-                                                                .plusText(innerText)
+                                                                .withText(innerText)
                                                 )
                                         )
                         )

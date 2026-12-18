@@ -392,13 +392,6 @@ public class GreenClarkNodes {
             return withChildren(List.of(new Text(textValue)));
         }
 
-        /**
-         * Convenience method to add a Text child
-         */
-        public Element plusText(String textValue) {
-            return plusChild(new Text(textValue));
-        }
-
         public Element withAttributes(Map<QName, String> newAttributes) {
             return new Element(
                     name(),
