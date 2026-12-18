@@ -4,7 +4,7 @@
 
 ## Introduction
 
-**Yaidom4j** is a small and easy-to-use tree-based Java XML library. It requires Java 25 or later.
+**Yaidom4j** is a small and easy-to-use (non-schema-aware) *tree-based Java XML library*. It requires Java 25 or later.
 
 It mainly offers the following features:
 * An *immutable* and *thread-safe* XML DOM implementation
@@ -112,7 +112,7 @@ import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import java.nio.file.Path;
 import java.util.List;
 
-import static eu.cdevreeze.yaidom4j.dom.Element.*;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.*;
 
 DocumentParser parser = DocumentParsers.instance();
 Document doc = parser.parse(Path.of("bookstore.xml").toUri());
@@ -174,9 +174,9 @@ GreenNodes.Document doc = parser.parse(Path.of("bookstore.xml").toUri()).greenTr
 var ns = "http://bookstore";
 
 List<String> februaryMagazineTitles = doc.documentElement()
-        .childElementStream(GreenNodes.Element.hasName(ns, "Magazine"))
-        .filter(GreenNodes.Element.hasAttributeValue("Month", "February"))
-        .flatMap(e -> e.childElementStream(GreenNodes.Element.hasName(ns, "Title")))
+        .childElementStream(hasName(ns, "Magazine"))
+        .filter(hasAttributeValue("Month", "February"))
+        .flatMap(e -> e.childElementStream(hasName(ns, "Title")))
         .map(GreenNodes.Element::text)
         .toList();
 
