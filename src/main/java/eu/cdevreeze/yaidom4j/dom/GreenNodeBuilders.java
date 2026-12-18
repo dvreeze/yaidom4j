@@ -704,12 +704,12 @@ public class GreenNodeBuilders {
 
     // Node creation API
 
-    public static DocumentBuilder doc() {
-        return new DocumentBuilder(Optional.empty(), List.of());
+    public static DocumentBuilder doc(List<CanBeChildBuilder> children) {
+        return new DocumentBuilder(Optional.empty(), List.copyOf(children));
     }
 
-    public static DocumentBuilder doc(URI docUri) {
-        return new DocumentBuilder(Optional.of(docUri), List.of());
+    public static DocumentBuilder doc(URI docUri, List<CanBeChildBuilder> children) {
+        return new DocumentBuilder(Optional.of(docUri), List.copyOf(children));
     }
 
     /**
