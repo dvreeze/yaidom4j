@@ -93,10 +93,9 @@ class FindingXbrlConceptsTests {
 
         logger.info(String.format("Parsed %d documents", taxonomy.size()));
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
-        logger.info(String.format("URIs of some of the parsed documents: %s", taxonomy.keySet().stream().limit(5).toList()));
 
         List<SchemaConcepts> schemaConceptList = taxonomy.entrySet()
-                .stream() // here parallel processing does not give us much
+                .stream() // here parallel processing does not buy us much
                 .filter(kv -> kv.getValue().documentElement().elementName().equals(XSD_SCHEMA_QNAME))
                 .map(kv -> new SchemaConcepts(kv.getKey(), findAllConcreteConcepts(kv.getValue())))
                 .sorted(Comparator.comparing(SchemaConcepts::schemaDocUri))
