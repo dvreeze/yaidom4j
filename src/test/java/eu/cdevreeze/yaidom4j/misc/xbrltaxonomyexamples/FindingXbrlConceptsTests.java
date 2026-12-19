@@ -73,11 +73,10 @@ class FindingXbrlConceptsTests {
     @Test
     @EnabledIf("taxonomyExists")
     void testFindingXbrlConcepts() throws URISyntaxException {
-        logger.info("Starting to read taxonomy ...");
-
         MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
-
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
+
+        logger.info("Starting to read taxonomy ...");
 
         Path rootPath = Paths.get(
                 Objects.requireNonNull(
@@ -97,7 +96,7 @@ class FindingXbrlConceptsTests {
         logger.info(String.format("URIs of some of the parsed documents: %s", taxonomy.keySet().stream().limit(5).toList()));
 
         List<SchemaConcepts> schemaConceptList = taxonomy.entrySet()
-                .stream()
+                .stream() // here parallel processing does not give us much
                 .filter(kv -> kv.getValue().documentElement().elementName().equals(XSD_SCHEMA_QNAME))
                 .map(kv -> new SchemaConcepts(kv.getKey(), findAllConcreteConcepts(kv.getValue())))
                 .sorted(Comparator.comparing(SchemaConcepts::schemaDocUri))
@@ -107,7 +106,7 @@ class FindingXbrlConceptsTests {
                 .mapToInt(schemaConcepts -> schemaConcepts.concreteConcepts.size())
                 .sum();
 
-        logger.info(String.format("Found %d concepts", conceptCount));
+        logger.info(String.format("Found %d concepts in %d schema documents", conceptCount, schemaConceptList.size()));
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
 
         GreenNodes.Element schemaConceptsReport = elem("schemaConceptsReport")
@@ -120,12 +119,14 @@ class FindingXbrlConceptsTests {
                 )
                 .build();
 
+        logger.info("Created output XML report (as immutable DOM tree)");
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
 
         Document reportDoc = new Document(GreenNodes.Document.of(schemaConceptsReport));
-        // Inefficient, on purpose
+        // Inefficient to first create an XML string of the output element, on purpose
         String reportDocXml = DocumentPrinters.instance().print(reportDoc);
 
+        logger.info("Created output XML report as XML string");
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
 
         IO.print(reportDocXml);
@@ -133,7 +134,8 @@ class FindingXbrlConceptsTests {
 
     private Map<URI, Document> readTaxonomy(Path rootPath, Predicate<Path> pathFilter, DocumentParser docParser, URI startUri) {
         try (Stream<Path> paths = Files.walk(rootPath)) {
-            return paths.filter(pathFilter)
+            // Parallel processing, which in this case does speed up processing
+            return paths.parallel().filter(pathFilter)
                     .map(path -> docParser.parse(path.toUri()).withUri(convertToOriginalUri(path, rootPath, startUri)))
                     .collect(toUnmodifiableMap(doc -> doc.uriOption().orElseThrow(), doc -> doc));
         } catch (IOException e) {
