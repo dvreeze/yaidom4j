@@ -38,8 +38,6 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.NodeBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-;
-
 /**
  * XBRL instance transformation tests.
  * <p>
