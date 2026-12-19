@@ -17,7 +17,6 @@
 package eu.cdevreeze.yaidom4j.misc;
 
 import eu.cdevreeze.yaidom4j.dom.Element;
-import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.Node;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
@@ -40,6 +39,8 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.ElementBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.TextBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -67,8 +68,8 @@ class ThreadSafetyTest {
 
     @Test
     void testThreadSafety() throws ExecutionException, InterruptedException {
-        final AtomicReference<GreenNodeBuilders.ElementBuilder> elementHolder =
-                new AtomicReference<>(GreenNodeBuilders.ElementBuilder.of(createElement()));
+        final AtomicReference<ElementBuilder> elementHolder =
+                new AtomicReference<>(ElementBuilder.of(createElement()));
 
         // Node navigation paths starting with an element, not a document
         List<List<Integer>> nodeNavigationPaths =
@@ -117,7 +118,7 @@ class ThreadSafetyTest {
     }
 
     private void updateAllElements(
-            AtomicReference<GreenNodeBuilders.ElementBuilder> elementHolder,
+            AtomicReference<ElementBuilder> elementHolder,
             List<List<Integer>> nodeNavigationPaths
     ) {
         updateAllElements(
@@ -132,7 +133,7 @@ class ThreadSafetyTest {
                         logger.trace("Current thread (updating element from {} to {}): {}", oldValue, newValue, Thread.currentThread());
                         return elem.withChildren(
                                 List.of(
-                                        new GreenNodeBuilders.TextBuilder(String.valueOf(newValue))
+                                        new TextBuilder(String.valueOf(newValue))
                                 )
                         );
                     }
@@ -141,9 +142,9 @@ class ThreadSafetyTest {
     }
 
     private void updateAllElements(
-            AtomicReference<GreenNodeBuilders.ElementBuilder> elementHolder,
+            AtomicReference<ElementBuilder> elementHolder,
             List<List<Integer>> nodeNavigationPaths,
-            UnaryOperator<GreenNodeBuilders.ElementBuilder> f
+            UnaryOperator<ElementBuilder> f
     ) {
         if (!nodeNavigationPaths.isEmpty()) {
             List<Integer> lastPath = nodeNavigationPaths.getLast();
@@ -158,10 +159,10 @@ class ThreadSafetyTest {
         }
     }
 
-    private GreenNodeBuilders.ElementBuilder updateElement(
-            GreenNodeBuilders.ElementBuilder element,
+    private ElementBuilder updateElement(
+            ElementBuilder element,
             List<Integer> nodeNavigationPath,
-            UnaryOperator<GreenNodeBuilders.ElementBuilder> f) {
+            UnaryOperator<ElementBuilder> f) {
         // Very expensive recursive function
 
         if (nodeNavigationPath.isEmpty()) {
@@ -176,7 +177,7 @@ class ThreadSafetyTest {
                             .map(ch -> {
                                 int currNodeIndex = nodeIndex.getAndIncrement();
 
-                                if (ch instanceof GreenNodeBuilders.ElementBuilder che) {
+                                if (ch instanceof ElementBuilder che) {
                                     if (currNodeIndex == firstNavigationPathEntry) {
                                         // Recursive call
                                         return updateElement(che, nodeNavigationPath.stream().skip(1).toList(), f);

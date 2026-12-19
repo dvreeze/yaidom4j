@@ -19,7 +19,6 @@ package eu.cdevreeze.yaidom4j.misc;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
-import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
@@ -35,6 +34,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocumentBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.TextBuilder;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -119,11 +120,11 @@ class Base64LargeXmlTests {
                                 new GreenNodes.Document(
                                         Optional.empty(),
                                         List.of(
-                                                GreenNodeBuilders.DocumentBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
+                                                DocumentBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
                                                         e -> e.withChildren(
                                                                 e.children()
                                                                         .stream()
-                                                                        .filter(n -> !(n instanceof GreenNodeBuilders.TextBuilder))
+                                                                        .filter(n -> !(n instanceof TextBuilder))
                                                                         .toList()
                                                         )
                                                 ).build()

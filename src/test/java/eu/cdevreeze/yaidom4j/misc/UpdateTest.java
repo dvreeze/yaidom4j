@@ -16,7 +16,6 @@
 
 package eu.cdevreeze.yaidom4j.misc;
 
-import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -29,6 +28,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.ElementBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.TextBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,8 +46,8 @@ class UpdateTest {
     void testUpdateChildElements() {
         GreenNodes.Element element = createElement("/ones.xml");
 
-        GreenNodes.Element updatedElement = GreenNodeBuilders.ElementBuilder.of(element).transformChildElements(e ->
-                new GreenNodeBuilders.ElementBuilder(
+        GreenNodes.Element updatedElement = ElementBuilder.of(element).transformChildElements(e ->
+                new ElementBuilder(
                         new QName("onesChild"),
                         e.attributes(),
                         e.namespaceScope(),
@@ -71,7 +72,7 @@ class UpdateTest {
     void testEquivalentTransformationAndUpdate() {
         GreenNodes.Element element = createElement("/ones.xml");
 
-        GreenNodes.Element updatedElement = GreenNodeBuilders.ElementBuilder.of(element)
+        GreenNodes.Element updatedElement = ElementBuilder.of(element)
                 .transformDescendantOrSelfElements(this::addOneToElement)
                 .build();
 
@@ -82,13 +83,13 @@ class UpdateTest {
         );
     }
 
-    private GreenNodeBuilders.ElementBuilder addOneToElement(GreenNodeBuilders.ElementBuilder elem) {
+    private ElementBuilder addOneToElement(ElementBuilder elem) {
         if (elem.text().isBlank()) {
             return elem;
         } else {
             return elem.withChildren(
                     List.of(
-                            new GreenNodeBuilders.TextBuilder(
+                            new TextBuilder(
                                     String.valueOf(Integer.parseInt(elem.text()) + 1)
                             )
                     )

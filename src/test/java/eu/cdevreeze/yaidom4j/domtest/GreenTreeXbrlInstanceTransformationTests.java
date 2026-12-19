@@ -16,7 +16,6 @@
 
 package eu.cdevreeze.yaidom4j.domtest;
 
-import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.CanBeChild;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
@@ -34,8 +33,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.ElementBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.NodeBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+;
 
 /**
  * XBRL instance transformation tests.
@@ -96,11 +99,11 @@ class GreenTreeXbrlInstanceTransformationTests {
                 .toList();
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                GreenNodeBuilders.ElementBuilder.of(instance.element())
+                ElementBuilder.of(instance.element())
                         .withChildren(
                                 newInstanceChildren.stream()
-                                        .map(GreenNodeBuilders.NodeBuilder::of)
-                                        .map(GreenNodeBuilders.NodeBuilder::asCanBeChildBuilder)
+                                        .map(NodeBuilder::of)
+                                        .map(NodeBuilder::asCanBeChildBuilder)
                                         .toList()
                         )
                         .build()
@@ -123,7 +126,7 @@ class GreenTreeXbrlInstanceTransformationTests {
         assertEquals(instance.element().descendantOrSelfElementStream().count() + 1, newInstance.element().descendantOrSelfElementStream().count());
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance2 = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                GreenNodeBuilders.ElementBuilder.of(newInstance.element()).withParentScopeIgnoringDefaultNS(
+                ElementBuilder.of(newInstance.element()).withParentScopeIgnoringDefaultNS(
                         instance.element().namespaceScope().resolve("d", ns)
                 ).build()
         );
@@ -145,11 +148,11 @@ class GreenTreeXbrlInstanceTransformationTests {
                 .toList();
 
         TestGreenTreeXbrlInstances.XbrlInstance newInstance3 = TestGreenTreeXbrlInstances.XbrlInstance.from(
-                GreenNodeBuilders.ElementBuilder.of(newInstance.element())
+                ElementBuilder.of(newInstance.element())
                         .withChildren(
                                 newInstanceChildren2.stream()
-                                        .map(GreenNodeBuilders.NodeBuilder::of)
-                                        .map(GreenNodeBuilders.NodeBuilder::asCanBeChildBuilder)
+                                        .map(NodeBuilder::of)
+                                        .map(NodeBuilder::asCanBeChildBuilder)
                                         .toList()
                         )
                         .build()

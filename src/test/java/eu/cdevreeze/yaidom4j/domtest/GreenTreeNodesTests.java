@@ -17,7 +17,6 @@
 package eu.cdevreeze.yaidom4j.domtest;
 
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
-import eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -32,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.*;
 import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -111,22 +111,22 @@ class GreenTreeNodesTests {
     );
 
     private static Element rootElement1(String innerText) {
-        return GreenNodeBuilders.elem(new QName(ATOM_NS, "feed", "")).withParentScopeIgnoringDefaultNS(parentScope)
+        return elem(new QName(ATOM_NS, "feed", "")).withParentScopeIgnoringDefaultNS(parentScope)
                 .transformSelfElement(e ->
                         e.plusChild(
-                                GreenNodeBuilders.elem(new QName(ATOM_NS, "title", ""))
+                                elem(new QName(ATOM_NS, "title", ""))
                                         .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                         .withText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
-                                GreenNodeBuilders.elem(new QName(ATOM_NS, "rights", ""))
+                                elem(new QName(ATOM_NS, "rights", ""))
                                         .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                         .plusAttribute(new QName("type"), "xhtml")
                                         .plusAttribute(new QName(EXAMPLE_NS, "type", "my"), "silly")
                                         .transformSelfElement(e2 ->
                                                 e2.plusChild(
-                                                        GreenNodeBuilders.elem(new QName(XHTML_NS, "div", "xhtml"))
+                                                        elem(new QName(XHTML_NS, "div", "xhtml"))
                                                                 .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
                                                                 .withText(innerText)
                                                 )
@@ -136,15 +136,15 @@ class GreenTreeNodesTests {
     }
 
     private static Element rootElement2(String innerText) {
-        return GreenNodeBuilders.elem(new QName(ATOM_NS, "feed", ""))
+        return elem(new QName(ATOM_NS, "feed", ""))
                 .transformSelfElement(e ->
-                        e.plusChild(GreenNodeBuilders.elem(new QName(ATOM_NS, "title", ""))
+                        e.plusChild(elem(new QName(ATOM_NS, "title", ""))
                                 .withParentScopeIgnoringDefaultNS(e.namespaceScope())
                                 .withText("Example Feed"))
                 )
                 .transformSelfElement(e ->
                         e.plusChild(
-                                GreenNodeBuilders.elem(new QName(ATOM_NS, "rights", ""))
+                                elem(new QName(ATOM_NS, "rights", ""))
                                         .withParentScopeIgnoringDefaultNS(
                                                 e.namespaceScope().resolve("example", EXAMPLE_NS)
                                         )
@@ -152,7 +152,7 @@ class GreenTreeNodesTests {
                                         .plusAttribute(new QName(EXAMPLE_NS, "type", "example"), "silly")
                                         .transformSelfElement(e2 ->
                                                 e2.plusChild(
-                                                        GreenNodeBuilders.elem(new QName(XHTML_NS, "div", ""))
+                                                        elem(new QName(XHTML_NS, "div", ""))
                                                                 .withParentScopeIgnoringDefaultNS(e2.namespaceScope())
                                                                 .withText(innerText)
                                                 )
@@ -162,13 +162,13 @@ class GreenTreeNodesTests {
     }
 
     private static Element prepareForComparison(Element element) {
-        Element result = GreenNodeBuilders.ElementBuilder.of(element).transformDescendantOrSelfElements(
+        Element result = ElementBuilder.of(element).transformDescendantOrSelfElements(
                 e -> {
                     if (hasName(XHTML_NS, "div").test(e)) {
-                        return e.withChildren(List.of(new GreenNodeBuilders.TextBuilder(e.text())));
+                        return e.withChildren(List.of(new TextBuilder(e.text())));
                     } else {
                         return e.withChildren(
-                                e.children().stream().filter(n -> !(n instanceof GreenNodeBuilders.CommentBuilder)).toList());
+                                e.children().stream().filter(n -> !(n instanceof CommentBuilder)).toList());
                     }
                 }
         ).build();
