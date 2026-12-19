@@ -31,7 +31,7 @@ import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
  * a small subset of those found in the XPath Data Model. For example, green trees do not know anything
  * about ancestor nodes, and typing information is absent.
  * <p>
- * To create node trees from scratch, use the {@link GreenNodeBuilders} API. When converting the "node builders"
+ * To create node trees from scratch, use the {@link NodeBuilder} API. When converting the "node builders"
  * to {@link GreenNodes.Node} trees, namespaces will be added where needed, in order to prevent prefixed
  * namespace undeclarations. The latter are not allowed in XML 1.0.
  *
