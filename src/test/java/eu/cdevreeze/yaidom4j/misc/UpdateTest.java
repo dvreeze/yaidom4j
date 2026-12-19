@@ -16,7 +16,9 @@
 
 package eu.cdevreeze.yaidom4j.misc;
 
+import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
+import eu.cdevreeze.yaidom4j.dom.TextBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.Test;
@@ -28,8 +30,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.ElementBuilder;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.TextBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

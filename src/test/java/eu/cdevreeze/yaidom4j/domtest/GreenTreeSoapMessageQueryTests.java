@@ -17,6 +17,7 @@
 package eu.cdevreeze.yaidom4j.domtest;
 
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
+import eu.cdevreeze.yaidom4j.dom.DocBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -33,7 +34,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocBuilder;
 import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

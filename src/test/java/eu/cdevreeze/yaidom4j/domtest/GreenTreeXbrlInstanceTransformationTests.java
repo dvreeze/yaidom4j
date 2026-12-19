@@ -16,11 +16,13 @@
 
 package eu.cdevreeze.yaidom4j.domtest;
 
+import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.CanBeChild;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Text;
+import eu.cdevreeze.yaidom4j.dom.NodeBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,8 +35,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.ElementBuilder;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.NodeBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 

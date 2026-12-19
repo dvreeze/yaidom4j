@@ -16,9 +16,7 @@
 
 package eu.cdevreeze.yaidom4j.misc;
 
-import eu.cdevreeze.yaidom4j.dom.Document;
-import eu.cdevreeze.yaidom4j.dom.Element;
-import eu.cdevreeze.yaidom4j.dom.GreenNodes;
+import eu.cdevreeze.yaidom4j.dom.*;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
@@ -33,7 +31,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.*;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.text;
 import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
