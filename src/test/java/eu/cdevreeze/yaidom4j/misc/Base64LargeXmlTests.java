@@ -34,7 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocumentBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocBuilder;
 import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.TextBuilder;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
@@ -120,7 +120,7 @@ class Base64LargeXmlTests {
                                 new GreenNodes.Document(
                                         Optional.empty(),
                                         List.of(
-                                                DocumentBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
+                                                DocBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
                                                         e -> e.withChildren(
                                                                 e.children()
                                                                         .stream()

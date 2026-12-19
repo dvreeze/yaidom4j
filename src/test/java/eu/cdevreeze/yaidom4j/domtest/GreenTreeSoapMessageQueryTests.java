@@ -33,7 +33,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocumentBuilder;
+import static eu.cdevreeze.yaidom4j.dom.GreenNodeBuilders.DocBuilder;
 import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -130,7 +130,7 @@ class GreenTreeSoapMessageQueryTests {
                         .distinct()
                         .count());
 
-        Element editedSoapMessage = DocumentBuilder.of(soapMessage).documentElement().withParentScopeIgnoringDefaultNS(
+        Element editedSoapMessage = DocBuilder.of(soapMessage).documentElement().withParentScopeIgnoringDefaultNS(
                 NamespaceScope.from(Map.of(
                         "env", ENV_NS,
                         "m", M_NS,

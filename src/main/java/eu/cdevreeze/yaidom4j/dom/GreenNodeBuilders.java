@@ -50,7 +50,7 @@ public class GreenNodeBuilders {
     }
 
     @Immutable
-    public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permits CanBeChildBuilder, DocumentBuilder, AttributeBuilder, NamespaceBuilder {
+    public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permits CanBeChildBuilder, DocBuilder, AttributeBuilder, NamespaceBuilder {
 
         @Override
         default Stream<NodeBuilder> childStream(Predicate<? super NodeBuilder> predicate) {
@@ -162,7 +162,7 @@ public class GreenNodeBuilders {
                         e.childStream().map(NodeBuilder::of).map(NodeBuilder::asCanBeChildBuilder).toList()
                 );
                 case GreenNodes.Text t -> new TextBuilder(t.value());
-                case GreenNodes.Document d -> new DocumentBuilder(
+                case GreenNodes.Document d -> new DocBuilder(
                         d.uriOption(),
                         d.childStream().map(NodeBuilder::of).map(NodeBuilder::asCanBeChildBuilder).toList()
                 );
@@ -174,9 +174,9 @@ public class GreenNodeBuilders {
         }
     }
 
-    public record DocumentBuilder(Optional<URI> uriOption, List<CanBeChildBuilder> children) implements NodeBuilder {
+    public record DocBuilder(Optional<URI> uriOption, List<CanBeChildBuilder> children) implements NodeBuilder {
 
-        public DocumentBuilder {
+        public DocBuilder {
             children = List.copyOf(children);
 
             Objects.requireNonNull(uriOption);
@@ -191,8 +191,8 @@ public class GreenNodeBuilders {
             return children.stream().map(n -> n);
         }
 
-        public DocumentBuilder withUri(URI uri) {
-            return new DocumentBuilder(Optional.of(uri), children);
+        public DocBuilder withUri(URI uri) {
+            return new DocBuilder(Optional.of(uri), children);
         }
 
         public ElementBuilder documentElement() {
@@ -205,8 +205,8 @@ public class GreenNodeBuilders {
         /**
          * Removes all inter-element whitespace, through the equally named method on the document element.
          */
-        public DocumentBuilder removeInterElementWhitespace() {
-            return new DocumentBuilder(
+        public DocBuilder removeInterElementWhitespace() {
+            return new DocBuilder(
                     uriOption(),
                     children().stream()
                             .map(ch -> {
@@ -235,12 +235,12 @@ public class GreenNodeBuilders {
             );
         }
 
-        public static DocumentBuilder of(ElementBuilder element) {
-            return new DocumentBuilder(Optional.empty(), List.of(element));
+        public static DocBuilder of(ElementBuilder element) {
+            return new DocBuilder(Optional.empty(), List.of(element));
         }
 
-        public static DocumentBuilder of(GreenNodes.Document doc) {
-            return new DocumentBuilder(
+        public static DocBuilder of(GreenNodes.Document doc) {
+            return new DocBuilder(
                     doc.uriOption(),
                     doc.childStream().map(NodeBuilder::of).map(NodeBuilder::asCanBeChildBuilder).toList()
             );
@@ -704,12 +704,12 @@ public class GreenNodeBuilders {
 
     // Node creation API
 
-    public static DocumentBuilder doc(List<CanBeChildBuilder> children) {
-        return new DocumentBuilder(Optional.empty(), List.copyOf(children));
+    public static DocBuilder doc(List<CanBeChildBuilder> children) {
+        return new DocBuilder(Optional.empty(), List.copyOf(children));
     }
 
-    public static DocumentBuilder doc(URI docUri, List<CanBeChildBuilder> children) {
-        return new DocumentBuilder(Optional.of(docUri), List.copyOf(children));
+    public static DocBuilder doc(URI docUri, List<CanBeChildBuilder> children) {
+        return new DocBuilder(Optional.of(docUri), List.copyOf(children));
     }
 
     /**
