@@ -31,6 +31,11 @@ public class ElementPredicates {
         // Non-instantiable
     }
 
+    // Below we sometimes try to benefit from escape analysis, given that this code is typically run quite a lot of times.
+    // For more on escape analysis, see e.g. https://medium.com/@AlexanderObregon/the-purpose-and-mechanics-of-escape-analysis-in-the-jvm-f02c17860b8c.
+    // Still, the Stream pipeline code may be too high level for a code hotspot.
+    // Also, GreenTreeElementApi might be too generic for such optimizations.
+
     public static Predicate<GreenTreeElementApi<?>> hasName(QName name) {
         return e -> e.elementName().equals(name);
     }
@@ -52,11 +57,15 @@ public class ElementPredicates {
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeWithName(String attrNamespace, String attrLocalName) {
-        return hasAttributeWithName(new QName(attrNamespace, attrLocalName));
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNamespace, attrLocalName);
+        return e -> e.attributeOption(attrName).isPresent();
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeWithName(String attrNoNamespaceName) {
-        return hasAttributeWithName(new QName(attrNoNamespaceName));
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNoNamespaceName);
+        return e -> e.attributeOption(attrName).isPresent();
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(QName attrName, Predicate<String> attrValuePredicate) {
@@ -65,23 +74,36 @@ public class ElementPredicates {
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(String attrNamespace, String attrLocalName, Predicate<String> attrValuePredicate) {
-        return hasAttributeValue(new QName(attrNamespace, attrLocalName), attrValuePredicate);
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNamespace, attrLocalName);
+        return e -> e.attributes().entrySet().stream()
+                .anyMatch(kv -> kv.getKey().equals(attrName) && attrValuePredicate.test(kv.getValue()));
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(String attrNoNamespaceName, Predicate<String> attrValuePredicate) {
-        return hasAttributeValue(new QName(attrNoNamespaceName), attrValuePredicate);
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNoNamespaceName);
+        return e -> e.attributes().entrySet().stream()
+                .anyMatch(kv -> kv.getKey().equals(attrName) && attrValuePredicate.test(kv.getValue()));
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(QName attrName, String attrValue) {
-        return hasAttributeValue(attrName, s -> s.equals(attrValue));
+        return e -> e.attributes().entrySet().stream()
+                .anyMatch(kv -> kv.getKey().equals(attrName) && kv.getValue().equals(attrValue));
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(String attrNamespace, String attrLocalName, String attrValue) {
-        return hasAttributeValue(new QName(attrNamespace, attrLocalName), attrValue);
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNamespace, attrLocalName);
+        return e -> e.attributes().entrySet().stream()
+                .anyMatch(kv -> kv.getKey().equals(attrName) && kv.getValue().equals(attrValue));
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasAttributeValue(String attrNoNamespaceName, String attrValue) {
-        return hasAttributeValue(new QName(attrNoNamespaceName), attrValue);
+        // Escape analysis might detect the non-escaping QName creation, and therefore prevent normal heap object creation
+        QName attrName = new QName(attrNoNamespaceName);
+        return e -> e.attributes().entrySet().stream()
+                .anyMatch(kv -> kv.getKey().equals(attrName) && kv.getValue().equals(attrValue));
     }
 
     public static Predicate<GreenTreeElementApi<?>> hasOnlyText(Predicate<String> textPredicate) {

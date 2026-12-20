@@ -18,6 +18,7 @@ package eu.cdevreeze.yaidom4j.io;
 
 import module java.base;
 import module java.xml;
+import eu.cdevreeze.yaidom4j.core.QNameFactory;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.jaxp.SaxParsers;
 
@@ -53,6 +54,7 @@ public class DocumentParsers {
 
         private final SAXParserFactory saxParserFactory;
         private boolean removeInterElementWhitespace;
+        private QNameFactory qNameFactory = new QNameFactory.FallbackQNameFactory();
 
         public Builder(SAXParserFactory saxParserFactory) {
             this.saxParserFactory = saxParserFactory;
@@ -67,8 +69,13 @@ public class DocumentParsers {
             return this;
         }
 
+        public Builder qNameFactory(QNameFactory qNameFactory) {
+            this.qNameFactory = qNameFactory;
+            return this;
+        }
+
         public DocumentParser build() {
-            return new DefaultDocumentParser(saxParserFactory, removeInterElementWhitespace);
+            return new DefaultDocumentParser(saxParserFactory, removeInterElementWhitespace, qNameFactory);
         }
     }
 
@@ -80,14 +87,16 @@ public class DocumentParsers {
 
         private final SAXParserFactory saxParserFactory;
         private final boolean removeInterElementWhitespace;
+        private final QNameFactory qNameFactory;
 
-        public DefaultDocumentParser(SAXParserFactory saxParserFactory, boolean removeInterElementWhitespace) {
+        public DefaultDocumentParser(SAXParserFactory saxParserFactory, boolean removeInterElementWhitespace, QNameFactory qNameFactory) {
             this.saxParserFactory = saxParserFactory;
             this.removeInterElementWhitespace = removeInterElementWhitespace;
+            this.qNameFactory = qNameFactory;
         }
 
         public Document parse(InputSource inputSource) {
-            DocumentProducingSaxHandler saxHandler = new DocumentProducingSaxHandler();
+            DocumentProducingSaxHandler saxHandler = new DocumentProducingSaxHandler(qNameFactory);
             Optional<URI> optDocUri = Optional.ofNullable(inputSource.getSystemId()).map(URI::create);
             SaxParsers.parse(inputSource, saxHandler, saxParserFactory);
             Document rawDoc = saxHandler.resultingDocument();

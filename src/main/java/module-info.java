@@ -39,4 +39,6 @@ module eu.cdevreeze.yaidom4j {
     exports eu.cdevreeze.yaidom4j.io;
 
     exports eu.cdevreeze.yaidom4j.internal to eu.cdevreeze.yaidom4j.test;
+
+    uses eu.cdevreeze.yaidom4j.core.QNameFactory;
 }

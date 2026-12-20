@@ -18,12 +18,14 @@ package eu.cdevreeze.yaidom4j.test.misc.xbrltaxonomyexamples;
 
 import module java.base;
 import module java.xml;
+import eu.cdevreeze.yaidom4j.core.QNameFactory;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.dom.NodeBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
+import eu.cdevreeze.yaidom4j.test.testsupport.QNameFactoryForXbrl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -53,7 +55,7 @@ class FindingXbrlConceptsTests {
 
         public GreenNodes.Element toXml() {
             return elem("schema")
-                    .plusAttribute(new QName("uri"), schemaDocUri.toString())
+                    .plusAttribute(qnameFactory.qname("uri"), schemaDocUri.toString())
                     .plusChildren(
                             concreteConcepts.stream()
                                     .map(concept -> elem("concept").withText(concept.toString()))
@@ -67,6 +69,9 @@ class FindingXbrlConceptsTests {
     private static final QName XSD_SCHEMA_QNAME = new QName(XSD_NS, "schema");
     private static final QName XSD_ELEMENT_QNAME = new QName(XSD_NS, "element");
     private static final QName NAME_QNAME = new QName("name");
+
+    // Limiting the number of created QName objects, of which many are equal
+    private static final QNameFactory qnameFactory = new QNameFactoryForXbrl();
 
     private final Logger logger = Logger.getLogger(FindingXbrlConceptsTests.class.getName());
 
@@ -87,7 +92,7 @@ class FindingXbrlConceptsTests {
         Map<URI, Document> taxonomy = readTaxonomy(
                 rootPath,
                 path -> Files.isRegularFile(path) && Stream.of(".xsd", ".xml").anyMatch(s -> path.getFileName().toString().endsWith(s)),
-                DocumentParsers.builder().removingInterElementWhitespace().build(),
+                DocumentParsers.builder().removingInterElementWhitespace().qNameFactory(qnameFactory).build(),
                 URI.create("https://www.nltaxonomie.nl/nt21/")
         );
 

@@ -19,6 +19,7 @@ package eu.cdevreeze.yaidom4j.io;
 import module java.base;
 import module java.xml;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
+import eu.cdevreeze.yaidom4j.core.QNameFactory;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
@@ -36,6 +37,27 @@ import org.xml.sax.Attributes;
  * import eu.cdevreeze.yaidom4j.dom.Document;
  *
  * DocumentProducingSaxHandler handler = new DocumentProducingSaxHandler();
+ * SaxParsers.parse(url.toURI(), handler);
+ * Document doc = handler.resultingDocument();
+ *}
+ * <p>
+ * Sometimes it is needed to prevent the creation of quite a lot of equal {@link QName} instances,
+ * though the use of a custom {@link QNameFactory} service provider. For example:
+ * {@snippet :
+ * import eu.cdevreeze.yaidom4j.core.QNameFactory;
+ * import eu.cdevreeze.yaidom4j.dom.Document;
+ *
+ * import java.util.ServiceLoader;
+ *
+ * // If null, QName creation falls back to new QName object creation each time,
+ * // even if most of those QName instances are equal
+ * QNameFactory qnameFactory = ServiceLoader.load(QNameProvider.class)
+ *     .stream()
+ *     .map(ServiceLoader.Provider::get)
+ *     .findFirst()
+ *     .orElse(null);
+ *
+ * DocumentProducingSaxHandler handler = new DocumentProducingSaxHandler(qnameFactory);
  * SaxParsers.parse(url.toURI(), handler);
  * Document doc = handler.resultingDocument();
  *}
@@ -71,6 +93,16 @@ public class DocumentProducingSaxHandler extends DefaultHandler implements Lexic
      */
     private boolean namespaceContextHasAlreadyBeenPushed = false;
 
+    private final QNameFactory qnameFactory;
+
+    public DocumentProducingSaxHandler() {
+        this(null);
+    }
+
+    public DocumentProducingSaxHandler(@Nullable QNameFactory qnameFactory) {
+        this.qnameFactory = qnameFactory == null ? new QNameFactory.FallbackQNameFactory() : qnameFactory;
+    }
+
     @Override
     public void setDocumentLocator(Locator locator) {
         Optional.ofNullable(locator.getSystemId())
@@ -93,7 +125,7 @@ public class DocumentProducingSaxHandler extends DefaultHandler implements Lexic
         NamespaceScope namespaceScope = convertToNamespaceScope(namespaceSupport);
 
         QName name =
-                new QName(
+                qnameFactory.qname(
                         Objects.requireNonNull(uri),
                         Objects.requireNonNull(localName),
                         extractPrefix(Objects.requireNonNull(qname))
@@ -269,7 +301,7 @@ public class DocumentProducingSaxHandler extends DefaultHandler implements Lexic
                     if (isNamespaceDeclaration(qname)) {
                         return Stream.empty();
                     } else {
-                        return Stream.of(Map.entry(new QName(ns, localName, extractPrefix(qname)), attrs.getValue(i)));
+                        return Stream.of(Map.entry(qnameFactory.qname(ns, localName, extractPrefix(qname)), attrs.getValue(i)));
                     }
                 })
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
