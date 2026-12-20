@@ -134,14 +134,14 @@ public class SaxonNodes {
 
         @Override
         default Stream<Node> topmostDescendantOrSelfStream(Predicate<? super Node> predicate) {
-            // Inefficient
+            // Inefficient, and incorrect
             return descendantOrSelfStream(predicate)
                     .filter(n -> n.ancestorStream().noneMatch(predicate));
         }
 
         @Override
         default Stream<Node> topmostDescendantStream(Predicate<? super Node> predicate) {
-            // Inefficient
+            // Inefficient, and incorrect
             return descendantStream(predicate)
                     .filter(n -> n.ancestorStream().noneMatch(predicate));
         }
