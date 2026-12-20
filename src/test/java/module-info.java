@@ -16,12 +16,14 @@
 
 /**
  * Module descriptor of yaidom4j test code.
+ * <p>
+ * See <a href="https://www.baeldung.com/java-modularity-unit-testing">JPMS Unit Testing</a>.
+ * Also see <a href="https://github.com/tfesenko/Java-Modules-JPMS-CheatSheet">JPMS Cheat Sheet</a>.
  *
  * @author Chris de Vreeze
  */
-module eu.cdevreeze.yaidom4j {
-    requires java.xml;
-    requires org.jspecify;
+module eu.cdevreeze.yaidom4j.test {
+    requires eu.cdevreeze.yaidom4j;
 
     requires org.junit.jupiter.api;
     requires org.junit.jupiter.params;
@@ -32,13 +34,15 @@ module eu.cdevreeze.yaidom4j {
     requires net.sf.saxon;
     requires org.slf4j;
 
-    opens eu.cdevreeze.yaidom4j.core to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.conformance.xmltest to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.domtest to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.misc to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.misc.xbrltaxonomyexamples to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.parsetest to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.printtest to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.testsupport.saxon to org.junit.platform.commons;
-    opens eu.cdevreeze.yaidom4j.testsupport.w3cdom to org.junit.platform.commons;
+    requires apache.mime4j.core; // Generated module name
+
+    opens eu.cdevreeze.yaidom4j.test.core to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.conformance.xmltest to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.domtest to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.misc to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.misc.xbrltaxonomyexamples to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.parsetest to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.printtest to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.testsupport.saxon to org.junit.platform.commons;
+    opens eu.cdevreeze.yaidom4j.test.testsupport.w3cdom to org.junit.platform.commons;
 }

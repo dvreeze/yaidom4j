@@ -1,6 +1,0 @@
-patch-module eu.cdevreeze.yaidom4j {
-
-    // See for example https://maven.apache.org/plugins/maven-compiler-plugin-4.x/module-info-patch.html
-    // Also see https://www.baeldung.com/java-modularity-unit-testing
-    // Also see https://github.com/tfesenko/Java-Modules-JPMS-CheatSheet
-}

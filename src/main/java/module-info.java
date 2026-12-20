@@ -37,4 +37,6 @@ module eu.cdevreeze.yaidom4j {
     exports eu.cdevreeze.yaidom4j.queryapi;
     exports eu.cdevreeze.yaidom4j.dom;
     exports eu.cdevreeze.yaidom4j.io;
+
+    exports eu.cdevreeze.yaidom4j.internal to eu.cdevreeze.yaidom4j.test;
 }
