@@ -38,9 +38,9 @@ What I learned about library design through my work on yaidom4j and other simila
 * *Querying of tree structures* (such as XML DOM trees) can in many cases be implemented realistically in a straightforward way
   * Querying of tree nodes along common "XPath-like axes" is in many cases almost trivial to implement
   * This is certainly the case for *depth-first* searches of nodes (satisfying a certain node condition/predicate)
-  * For example, the "descendant-or-self" axis is trivially implemented recursively in terms of the "child" axis and the "descendant-or-self" axis
-  * For trees that are strictly not trees but that can have cycles, we need to account for that, of course
-  * Summarized, there are *patterns for tree querying along XPath-like axes* that are widely applicable
+  * For example, the "descendant-or-self" axis is trivially implemented recursively in terms of the "child" axis and the "descendant-or-self" axis itself
+  * For trees that are strictly not trees but *graphs* that can have cycles, we need to deal with *directed/undirected cycles*, of course
+  * Summarized, there are *simple patterns for tree querying along XPath-like axes* that are widely applicable
 * Much *optimization* is possible without compromising the above-mentioned "data modeling approach"
   * One possibility is to offer "strategies" via the `ServiceLoader` architecture
     * The prevention of unnecessary `QName` object creation for QNames that are the same could be an example of such a service/strategy
@@ -48,12 +48,12 @@ What I learned about library design through my work on yaidom4j and other simila
 * *JPMS* rocks, in particular when developing Java libraries
   * It makes much sense to provide a *module descriptor* with the library
   * This is consistent with *thinking in Java packages*, and *encapsulating internal Java packages*
-  * Thinking in Java packages also helps in *preventing package tangle*
+  * Thinking in Java packages also helps *prevent package tangle*
   * Preferably the library has no other dependencies than (part of) the Java JDK, and the module descriptor makes that explicit
   * If the library is used on the module path of an application, "split packages" are prevented by JPMS
   * If the library depends on little more than the `java.base` module, smaller runtimes than a full JDK may be feasible
   * Of course, if the library is used on the module path of an application, "class path hell" is prevented
-  * Each "low level" Java library that ships with a (useful) module descriptor helps improve the quality of the Java ecosystem
+  * Each "low level" Java library that ships with a (useful) module descriptor helps improve the quality of the Java ecosystem as a whole
     * At the very least, a library without module descriptor should have an "automatic module name" in its MANIFEST file
   * Note that Java Modules and Maven POM files complement each other in describing artifacts
     * JPMS describes the artifact in terms of *Java packages* (exported ones etc.) and *Java Modules* (required ones etc.) 
