@@ -229,6 +229,10 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
         return new ProcessingInstructionBuilder(target, data);
     }
 
+    static NodeFactory nodeFactory(QNameFactory qNameFactory) {
+        return new NodeFactory(qNameFactory);
+    }
+
     class NodeFactory {
 
         private final QNameFactory qnameFactory;

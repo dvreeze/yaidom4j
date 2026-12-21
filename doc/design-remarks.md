@@ -46,7 +46,7 @@ What I learned about library design through my work on yaidom4j and other simila
   * One possibility is to offer "strategies" via the `ServiceLoader` architecture
   * When shipping the library with a JPMS module descriptor, used and provided services should be made explicit in the module descriptors
 * *JPMS* rocks, in particular when developing Java libraries
-  * It makes much sense to provide a *module descriptor* with the library
+  * It makes much sense to provide a *module descriptor* with the library; it should contain a Javadoc comment
   * This is consistent with *thinking in Java packages*, and *encapsulating internal Java packages*
   * Thinking in Java packages also helps *prevent package tangle*
   * Preferably the library has no other dependencies than (part of) the Java JDK, and the module descriptor makes that explicit
@@ -69,3 +69,10 @@ What I learned about library design through my work on yaidom4j and other simila
 * Write a good *readme* file that makes the reader want to use the library
   * It may refer to the Javadoc; it should contain or link to helpful code snippets
   * The readme should also make clear how the library compares to alternative libraries
+* Provide a *package-info* for each Java package
+  * It should typically be annotated with "JSpecify" annotation `NullMarked`
+  * It should also document the package in a Javadoc comment
+* Mind the advice given by Joshua Bloch in his book *Effective Java, 3rd Edition*
+  * In particular, leverage *immutability*
+  * And *prefer composition to inheritance*
+  * Also leverage *Java interfaces* in order to hide implementation details
