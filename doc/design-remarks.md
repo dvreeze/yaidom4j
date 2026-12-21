@@ -9,7 +9,7 @@ what I have learned about that over the years.
 
 ## Designing yaidom4j
 
-First of all, note that nowadays we are lucky in that the keeping much data in-memory is no longer a problem.
+First of all, note that nowadays we are lucky in the sense that keeping much data in-memory is no longer a problem.
 Gone are the days when it was unrealistic to keep large XML DOM trees in-memory. Also gone are the days
 when immutability of in-memory data led to poor performance due to high object creation costs.
 
