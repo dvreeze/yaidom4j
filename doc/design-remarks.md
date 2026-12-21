@@ -58,4 +58,14 @@ What I learned about library design through my work on yaidom4j and other simila
   * Note that Java Modules and Maven POM files complement each other in describing artifacts
     * JPMS describes the artifact in terms of *Java packages* (exported ones etc.) and *Java Modules* (required ones etc.) 
     * Maven describes the artifact in terms of *GAV coordinates*, which includes the version
-
+* Keep the *conceptual surface area* of the library small and focused
+  * Also mind *naming*; the library should really represent the domain that it represents
+  * Again, JPMS module descriptors help think about the public API of the library
+* Besides regular unit tests, also develop testing code that really takes the library for a "test drive"
+  * For example, test the library against very large inputs
+  * This is also a form of eating one's own dog food, which helps discover where the *ergonomics* of the library can improve
+* On a regular basis, generate *Javadoc* output and study the library from the Javadoc
+  * Put enough time into writing good Javadoc comments, including helpful (readable) code snippets
+* Write a good *readme* file that makes the reader want to use the library
+  * It may refer to the Javadoc; it should contain or link to helpful code snippets
+  * The readme should also make clear how the library compares to alternative libraries
