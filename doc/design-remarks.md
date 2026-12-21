@@ -17,7 +17,8 @@ What I learned about library design through my work on yaidom4j and other simila
 
 * *Modeling the domain* as a software library (in this case XML DOM trees etc.) is a good approach to library development
   * That is, model the domain as *(immutable) data model*, and the code follows
-  * That is, concentrate on the *what* instead of the *how*
+    * Many modern Java APIs in the JDK itself exemplify this approach, e.g. FFM and the Class File API
+  * That is, concentrate on *what* instead of *how*
   * This is helped a lot by modern *functional programming practices*, including the use of *immutable classes*
   * This is also helped by the *expressiveness* of *modern Java*
     * Java `Stream` pipelines, typically transforming immutable collections into immutable collections

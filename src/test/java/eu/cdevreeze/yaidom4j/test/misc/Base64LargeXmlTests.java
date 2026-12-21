@@ -17,20 +17,25 @@
 package eu.cdevreeze.yaidom4j.test.misc;
 
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
+import eu.cdevreeze.yaidom4j.core.QNameFactory;
 import eu.cdevreeze.yaidom4j.dom.*;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.logging.Logger;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,9 +50,16 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Base64LargeXmlTests {
 
+    private static final Logger logger = Logger.getLogger(Base64LargeXmlTests.class.getName());
+
+    private static final QNameFactory qnameFactory = new MyQNameFactory();
+
     @Test
     void testProcessingOfBase64EncodedXml() throws URISyntaxException, IOException {
         URI xmlUri = Objects.requireNonNull(Base64LargeXmlTests.class.getResource("/orders.xml")).toURI();
+
+        MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
+        logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
 
         String xmlString = Files.readString(Path.of(xmlUri), UTF_8);
 
@@ -73,23 +85,32 @@ class Base64LargeXmlTests {
         // Round tripping of base64 encoding and decoding returns the same (XML) string
         assertEquals(xmlString, xmlString2);
 
-        Document doc = DocumentParsers.builder().removingInterElementWhitespace().build()
+        Document doc = DocumentParsers.builder().removingInterElementWhitespace().qNameFactory(qnameFactory).build()
                 .parse(new InputSource(new ByteArrayInputStream(xmlString.getBytes(UTF_8))));
+
+        logger.info("Heap memory usage (after parsing): " + memoryMXBean.getHeapMemoryUsage());
 
         // The parsed base64 decoded XML indeed has quite a lot of element nodes
         long numberOfElements = doc.documentElement().descendantOrSelfElementStream().count();
         assertTrue(numberOfElements >= 150_000L);
         assertFalse(numberOfElements >= 1_000_000L);
+
+        logger.info("Heap memory usage (after querying): " + memoryMXBean.getHeapMemoryUsage());
     }
 
     @Test
     void testProcessingOfBase64EncodedXmlAttribute() throws URISyntaxException, IOException {
         URI xmlUri = Objects.requireNonNull(Base64LargeXmlTests.class.getResource("/orders.xml")).toURI();
 
+        MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
+        logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
+
         String xmlString = Files.readString(Path.of(xmlUri), UTF_8);
 
-        Document doc = DocumentParsers.builder().removingInterElementWhitespace().build()
+        Document doc = DocumentParsers.builder().removingInterElementWhitespace().qNameFactory(qnameFactory).build()
                 .parse(new InputSource(new ByteArrayInputStream(xmlString.getBytes(UTF_8))));
+
+        logger.info("Heap memory usage (after parsing): " + memoryMXBean.getHeapMemoryUsage());
 
         Base64.Encoder encoder = Base64.getMimeEncoder();
         byte[] base64EncodedXml = encoder.encode(xmlString.getBytes(UTF_8));
@@ -105,8 +126,10 @@ class Base64LargeXmlTests {
 
         String wrapperXmlString = DocumentPrinters.instance().print(Element.of(rootElem));
 
-        Document wrapperDoc = DocumentParsers.builder().removingInterElementWhitespace().build()
+        Document wrapperDoc = DocumentParsers.builder().removingInterElementWhitespace().qNameFactory(qnameFactory).build()
                 .parse(new InputSource(new ByteArrayInputStream(wrapperXmlString.getBytes(UTF_8))));
+
+        logger.info("Heap memory usage (after parsing): " + memoryMXBean.getHeapMemoryUsage());
 
         System.out.println();
         System.out.println("The wrapper document, without the base64 encoded string holding XML itself:");
@@ -139,8 +162,10 @@ class Base64LargeXmlTests {
         String childElemTextContent = childElem.text();
         byte[] base64DecodedChildElemTextContent = decoder.decode(childElemTextContent.getBytes(UTF_8));
 
-        Document nestedDoc = DocumentParsers.builder().removingInterElementWhitespace().build()
+        Document nestedDoc = DocumentParsers.builder().removingInterElementWhitespace().qNameFactory(qnameFactory).build()
                 .parse(new InputSource(new ByteArrayInputStream(base64DecodedChildElemTextContent)));
+
+        logger.info("Heap memory usage (after parsing): " + memoryMXBean.getHeapMemoryUsage());
 
         // We should get the original XML again, so at the very least the root element names must match
         assertEquals(doc.documentElement().elementName(), nestedDoc.documentElement().elementName());
@@ -163,5 +188,41 @@ class Base64LargeXmlTests {
                         )
                 )
         );
+    }
+
+    private static final class MyQNameFactory implements QNameFactory {
+
+        private static final Map<String, Map<String, QName>> KNOWN_QNAMES = Map.of(
+                XMLConstants.DEFAULT_NS_PREFIX, Map.ofEntries(
+                        Map.entry("T", new QName("T")),
+                        Map.entry("O_ORDERKEY", new QName("O_ORDERKEY")),
+                        Map.entry("O_CUSTKEY", new QName("O_CUSTKEY")),
+                        Map.entry("O_ORDERSTATUS", new QName("O_ORDERSTATUS")),
+                        Map.entry("O_TOTALPRICE", new QName("O_TOTALPRICE")),
+                        Map.entry("O_ORDERDATE", new QName("O_ORDERDATE")),
+                        Map.entry("O_ORDER-PRIORITY", new QName("O_ORDER-PRIORITY")),
+                        Map.entry("O_CLERK", new QName("O_CLERK")),
+                        Map.entry("O_SHIP-PRIORITY", new QName("O_SHIP-PRIORITY")),
+                        Map.entry("O_COMMENT", new QName("O_COMMENT")),
+                        Map.entry("table", new QName("table"))
+                )
+        );
+
+        @Override
+        public QName qname(String namespaceURI, String localPart, String prefix) {
+            return Optional.ofNullable(KNOWN_QNAMES.get(namespaceURI))
+                    .flatMap(m -> Optional.ofNullable(m.get(localPart)))
+                    .orElse(new QName(namespaceURI, localPart, prefix));
+        }
+
+        @Override
+        public QName qname(String namespaceURI, String localPart) {
+            return qname(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
+
+        @Override
+        public QName qname(String localPart) {
+            return qname(XMLConstants.NULL_NS_URI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
     }
 }
