@@ -40,7 +40,7 @@ What I learned about library design through my work on yaidom4j and other simila
   * This is certainly the case for *depth-first* searches of nodes (satisfying a certain node condition/predicate)
   * For example, the "descendant-or-self" axis is trivially implemented recursively in terms of the "child" axis and the "descendant-or-self" axis itself
   * For trees that are strictly not trees but *graphs* that can have cycles, we need to deal with *directed/undirected cycles*, of course
-  * Summarized, there are *simple patterns for tree querying along XPath-like axes* that are widely applicable
+  * Summarized, there are *simple patterns for implementing tree querying along XPath-like axes* that are widely applicable
 * Much *optimization* is possible without compromising the above-mentioned "data modeling approach"
   * One possibility is to offer "strategies" via the `ServiceLoader` architecture
     * The prevention of unnecessary `QName` object creation for QNames that are the same could be an example of such a service/strategy
