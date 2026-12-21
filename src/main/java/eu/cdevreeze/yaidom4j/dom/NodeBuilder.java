@@ -106,7 +106,7 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
     }
 
     /**
-     * Returns `build(NamespaceScope.empty())`.
+     * Returns {@code build(NamespaceScope.empty())}.
      */
     default GreenNodes.Node build() {
         return build(NamespaceScope.empty());
