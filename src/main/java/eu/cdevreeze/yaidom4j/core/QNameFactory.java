@@ -16,14 +16,16 @@
 
 package eu.cdevreeze.yaidom4j.core;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /**
- * Service interface for creating {@link QName} instances. The purpose of this service interface is the
- * possible prevention of the creation of tons of equal {@link QName} instances.
+ * Strategy interface for creating {@link QName} instances. The purpose of this interface is the
+ * potential prevention of the creation of tons of equal {@link QName} instances.
  * <p>
- * Typically, there are 0 or 1 providers of this service. If there is not any, the fallback implementation
- * {@code QNameFactory.FallbackQNameFactory} should be used.
+ * The fallback implementation that performs simple {@link QName} constructor calls is {@link QNameFactory.FallbackQNameFactory}.
  *
  * @author Chris de Vreeze
  */
@@ -31,11 +33,15 @@ public interface QNameFactory {
 
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart, prefix)}, but potentially preventing new {@link QName} object creation.
+     * The returned {@link QName} must have the given namespace URI and local part. It may or may not have the
+     * given prefix, depending on the {@link QNameFactory} implementation.
      */
     QName qname(String namespaceURI, String localPart, String prefix);
 
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart)}, but potentially preventing new {@link QName} object creation.
+     * The returned {@link QName} must have the given namespace URI and local part. It may or may not have the
+     * given prefix, depending on the {@link QNameFactory} implementation.
      */
     QName qname(String namespaceURI, String localPart);
 
@@ -44,6 +50,11 @@ public interface QNameFactory {
      */
     QName qname(String localPart);
 
+    /**
+     * Fallback {@link QNameFactory} implementation that creates {@link QName} instances through constructor
+     * calls. Obviously this fallback implementation does nothing to reduce the creation of equal but different
+     * {@link QName} instances.
+     */
     final class FallbackQNameFactory implements QNameFactory {
 
         @Override
@@ -59,6 +70,63 @@ public interface QNameFactory {
         @Override
         public QName qname(String localPart) {
             return new QName(localPart);
+        }
+    }
+
+    /**
+     * Naive {@link QNameFactory} implementation that uses a nested {@link ConcurrentMap}
+     * as poor man's cache of {@link QName} instances. For example, the cache has no eviction strategy,
+     * and may lead to memory leaks. The nested {@link ConcurrentMap} cache maps namespace URIs to
+     * a {@link ConcurrentMap} that maps local parts to {@link QName} instances.
+     */
+    final class NaiveQNameFactory implements QNameFactory {
+
+        private final ConcurrentMap<String, ConcurrentMap<String, QName>> cache;
+
+        public NaiveQNameFactory(ConcurrentMap<String, ConcurrentMap<String, QName>> cache) {
+            this.cache = cache;
+        }
+
+        public static NaiveQNameFactory create(ConcurrentMap<String, ConcurrentMap<String, QName>> cache) {
+            return new NaiveQNameFactory(cache);
+        }
+
+        public static NaiveQNameFactory create() {
+            return create(new ConcurrentHashMap<>());
+        }
+
+        public ConcurrentMap<String, ConcurrentMap<String, QName>> cache() {
+            return cache;
+        }
+
+        @Override
+        public QName qname(String namespaceURI, String localPart, String prefix) {
+            ConcurrentMap<String, QName> namesByLocalPart = cache.get(namespaceURI);
+
+            if (namesByLocalPart == null) {
+                cache.putIfAbsent(namespaceURI, new ConcurrentHashMap<>());
+                cache.get(namespaceURI).putIfAbsent(localPart, new QName(namespaceURI, localPart, prefix));
+                return cache.get(namespaceURI).get(localPart);
+            } else {
+                QName qname = namesByLocalPart.get(localPart);
+
+                if (qname == null) {
+                    namesByLocalPart.putIfAbsent(localPart, new QName(namespaceURI, localPart, prefix));
+                    return namesByLocalPart.get(localPart);
+                } else {
+                    return !qname.getPrefix().equals(prefix) ? new QName(namespaceURI, localPart, prefix) : qname;
+                }
+            }
+        }
+
+        @Override
+        public QName qname(String namespaceURI, String localPart) {
+            return qname(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
+
+        @Override
+        public QName qname(String localPart) {
+            return qname(XMLConstants.DEFAULT_NS_PREFIX, localPart, XMLConstants.DEFAULT_NS_PREFIX);
         }
     }
 }

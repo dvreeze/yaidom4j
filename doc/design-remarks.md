@@ -42,9 +42,8 @@ What I learned about library design through my work on yaidom4j and other simila
   * For example, the "descendant-or-self" axis is trivially implemented recursively in terms of the "child" axis and the "descendant-or-self" axis itself
   * For trees that are strictly not trees but *graphs* that can have cycles, we need to deal with *directed/undirected cycles*, of course
   * Summarized, there are *simple patterns for implementing tree querying along XPath-like axes* that are widely applicable
-* Much *optimization* is possible without compromising the above-mentioned "data modeling approach"
+* Much *(local) optimization* is possible without compromising the above-mentioned "data modeling approach"
   * One possibility is to offer "strategies" via the `ServiceLoader` architecture
-    * The prevention of unnecessary `QName` object creation for QNames that are the same could be an example of such a service/strategy
   * When shipping the library with a JPMS module descriptor, used and provided services should be made explicit in the module descriptors
 * *JPMS* rocks, in particular when developing Java libraries
   * It makes much sense to provide a *module descriptor* with the library

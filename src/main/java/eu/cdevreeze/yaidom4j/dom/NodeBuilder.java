@@ -203,6 +203,16 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
         );
     }
 
+    /**
+     * Creates an empty Element node, delegating to {@link NodeBuilder#elem(QName)}.
+     */
+    static ElementBuilder elem(String namespaceUri, String localName, String prefix) {
+        return elem(new QName(namespaceUri, localName, prefix));
+    }
+
+    /**
+     * Creates an empty Element node with a no-namespace name.
+     */
     static ElementBuilder elem(String noNamespaceName) {
         return elem(new QName(noNamespaceName));
     }
@@ -254,6 +264,16 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
             );
         }
 
+        /**
+         * Creates an empty Element node, delegating to {@link NodeBuilder.NodeFactory#elem(QName)}.
+         */
+        public ElementBuilder elem(String namespaceUri, String localName, String prefix) {
+            return elem(qnameFactory.qname(namespaceUri, localName, prefix));
+        }
+
+        /**
+         * Creates an empty Element node with a no-namespace name.
+         */
         public ElementBuilder elem(String noNamespaceName) {
             return elem(qnameFactory.qname(noNamespaceName));
         }

@@ -25,7 +25,6 @@ import eu.cdevreeze.yaidom4j.dom.NodeBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
-import eu.cdevreeze.yaidom4j.test.testsupport.QNameFactoryForXbrl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -71,7 +70,7 @@ class FindingXbrlConceptsTests {
     private static final QName NAME_QNAME = new QName("name");
 
     // Limiting the number of created QName objects, of which many are equal
-    private static final QNameFactory qnameFactory = new QNameFactoryForXbrl();
+    private static final QNameFactory.NaiveQNameFactory qnameFactory = QNameFactory.NaiveQNameFactory.create();
 
     private final Logger logger = Logger.getLogger(FindingXbrlConceptsTests.class.getName());
 
@@ -132,6 +131,20 @@ class FindingXbrlConceptsTests {
 
         logger.info("Created output XML report as XML string");
         logger.info("Heap memory usage: " + memoryMXBean.getHeapMemoryUsage());
+
+        logger.info("Number of cached namespaces: " + qnameFactory.cache().size());
+
+        List<String> namespaces = qnameFactory.cache().entrySet()
+                .stream()
+                .sorted(Comparator.comparing(kv -> kv.getValue().size()))
+                .map(Map.Entry::getKey)
+                .toList()
+                .reversed()
+                .stream()
+                .limit(8)
+                .toList();
+
+        logger.info("Cached namespaces with the highest numbers of names: " + namespaces);
 
         IO.print(reportDocXml);
     }

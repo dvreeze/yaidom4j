@@ -40,15 +40,7 @@ import org.jspecify.annotations.Nullable;
  * import eu.cdevreeze.yaidom4j.core.QNameFactory;
  * import eu.cdevreeze.yaidom4j.dom.Document;
  *
- * import java.util.ServiceLoader;
- *
- * // If null, QName creation falls back to new QName object creation each time,
- * // even if most of those QName instances are equal
- * QNameFactory qnameFactory = ServiceLoader.load(QNameProvider.class)
- *     .stream()
- *     .map(ServiceLoader.Provider::get)
- *     .findFirst()
- *     .orElse(null);
+ * QNameFactory qnameFactory = QNameFactory.NaiveQNameFactory.create();
  *
  * var converter = JaxpDomToImmutableDomConverter.usingQNameFactory(qnameFactory);
  * org.w3c.dom.Document w3cDoc = DocumentBuilders.parse(url.toURI());

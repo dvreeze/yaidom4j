@@ -24,7 +24,6 @@ import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 
-import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -52,7 +51,8 @@ class Base64LargeXmlTests {
 
     private static final Logger logger = Logger.getLogger(Base64LargeXmlTests.class.getName());
 
-    private static final QNameFactory qnameFactory = new MyQNameFactory();
+    // This cache does not seem to help a lot, given that no namespaces are used
+    private static final QNameFactory qnameFactory = QNameFactory.NaiveQNameFactory.create();
 
     @Test
     void testProcessingOfBase64EncodedXml() throws URISyntaxException, IOException {
@@ -188,41 +188,5 @@ class Base64LargeXmlTests {
                         )
                 )
         );
-    }
-
-    private static final class MyQNameFactory implements QNameFactory {
-
-        private static final Map<String, Map<String, QName>> KNOWN_QNAMES = Map.of(
-                XMLConstants.DEFAULT_NS_PREFIX, Map.ofEntries(
-                        Map.entry("T", new QName("T")),
-                        Map.entry("O_ORDERKEY", new QName("O_ORDERKEY")),
-                        Map.entry("O_CUSTKEY", new QName("O_CUSTKEY")),
-                        Map.entry("O_ORDERSTATUS", new QName("O_ORDERSTATUS")),
-                        Map.entry("O_TOTALPRICE", new QName("O_TOTALPRICE")),
-                        Map.entry("O_ORDERDATE", new QName("O_ORDERDATE")),
-                        Map.entry("O_ORDER-PRIORITY", new QName("O_ORDER-PRIORITY")),
-                        Map.entry("O_CLERK", new QName("O_CLERK")),
-                        Map.entry("O_SHIP-PRIORITY", new QName("O_SHIP-PRIORITY")),
-                        Map.entry("O_COMMENT", new QName("O_COMMENT")),
-                        Map.entry("table", new QName("table"))
-                )
-        );
-
-        @Override
-        public QName qname(String namespaceURI, String localPart, String prefix) {
-            return Optional.ofNullable(KNOWN_QNAMES.get(namespaceURI))
-                    .flatMap(m -> Optional.ofNullable(m.get(localPart)))
-                    .orElse(new QName(namespaceURI, localPart, prefix));
-        }
-
-        @Override
-        public QName qname(String namespaceURI, String localPart) {
-            return qname(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
-        }
-
-        @Override
-        public QName qname(String localPart) {
-            return qname(XMLConstants.NULL_NS_URI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
-        }
     }
 }
