@@ -1,0 +1,60 @@
+# Remarks about the design of yaidom4j
+
+Below follow some remarks about my experiences with library design, and about designing/evolving yaidom4j
+in particular.
+
+Of course, an understanding of the domain of XML processing (including XML namespaces) is extremely important,
+but this document is not about that. This is about software design, in particular library design, and
+what I have learned about that over the years.
+
+## Designing yaidom4j
+
+First of all, note that nowadays we are lucky in that the keeping much data in-memory is no longer a problem.
+Gone are the days when it was unrealistic to keep large XML DOM trees in-memory. Also gone are the days
+when immutability of in-memory data led to poor performance due to high object creation costs.
+
+What I learned about library design through my work on yaidom4j and other similar libraries:
+
+* *Modeling the domain* as a software library (in this case XML DOM trees etc.) is a good approach to library development
+  * That is, model the domain as *(immutable) data model*, and the code follows
+  * That is, concentrate on the *what* instead of the *how*
+  * This is helped a lot by modern *functional programming practices*, including the use of *immutable classes*
+  * This is also helped by the *expressiveness* of *modern Java*
+    * Java `Stream` pipelines, typically transforming immutable collections into immutable collections
+    * Java *records*, typically immutable ones
+    * Java *sealed interfaces*
+    * Java *pattern matching*
+  * This is consistent with *thinking in expressions* rather than *thinking in statements*
+  * This is also consistent with the possibility of *mathematically proving correctness* of much of the API
+* *Immutability* and *thread-safety* go hand in hand
+  * Java records with record components of *immutable types* go a long way (e.g. `String`, `LocalDate` etc.)
+  * *Unmodifiable non-view Java collections* created with methods like `List.copyOf` can also offer immutability and thread-safety
+  * These immutable collections should be used for collection-valued record components
+* *Tree structures* (such as XML DOM trees) can be modeled in a rather straightforward way
+  * Nodes can be Java records, and children can be immutable node collections
+  * Those immutable collections could be plain Java `List` instances created with method `List.copyOf` etc.
+  * Tree node ancestry awareness can be implemented with so-called *red-green trees*
+* *Querying of tree structures* (such as XML DOM trees) can in many cases be implemented realistically in a straightforward way
+  * Querying of tree nodes along common "XPath-like axes" is in many cases almost trivial to implement
+  * This is certainly the case for *depth-first* searches of nodes (satisfying a certain node condition/predicate)
+  * For example, the "descendant-or-self" axis is trivially implemented recursively in terms of the "child" axis and the "descendant-or-self" axis
+  * For trees that are strictly not trees but that can have cycles, we need to account for that, of course
+  * Summarized, there are *patterns for tree querying along XPath-like axes* that are widely applicable
+* Much *optimization* is possible without compromising the above-mentioned "data modeling approach"
+  * One possibility is to offer "strategies" via the `ServiceLoader` architecture
+    * The prevention of unnecessary `QName` object creation for QNames that are the same could be an example of such a service/strategy
+  * When shipping the library with a JPMS module descriptor, used and provided services should be made explicit in the module descriptors
+* *JPMS* rocks, in particular when developing Java libraries
+  * It makes much sense to provide a *module descriptor* with the library
+  * This is consistent with *thinking in Java packages*, and *encapsulating internal Java packages*
+  * Thinking in Java packages also helps in *preventing package tangle*
+  * Preferably the library has no other dependencies than (part of) the Java JDK, and the module descriptor makes that explicit
+  * If the library is used on the module path of an application, "split packages" are prevented by JPMS
+  * If the library depends on little more than the `java.base` module, smaller runtimes than a full JDK may be feasible
+  * Of course, if the library is used on the module path of an application, "class path hell" is prevented
+  * Each "low level" Java library that ships with a (useful) module descriptor helps improve the quality of the Java ecosystem
+    * At the very least, a library without module descriptor should have an "automatic module name" in its MANIFEST file
+  * Note that Java Modules and Maven POM files complement each other in describing artifacts
+    * JPMS describes the artifact in terms of *Java packages* (exported ones etc.) and *Java Modules* (required ones etc.) 
+    * Maven describes the artifact in terms of *GAV coordinates*, which includes the version
+
