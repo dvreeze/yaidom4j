@@ -16,7 +16,8 @@ when immutability of in-memory data led to poor performance due to high object c
 What I learned about library design through my work on yaidom4j and other similar libraries:
 
 * *Modeling the domain* as a software library (in this case XML DOM trees etc.) is a good approach to library development
-  * That is, model the domain as *(immutable) data model*, and the code follows
+  * That is, model the domain as *(immutable) data model*, and the code naturally follows from the data model
+    * In other words, *specify the domain*, not in natural language, but *as Java code*
     * Many modern Java APIs in the JDK itself exemplify this approach, e.g. FFM and the Class File API
   * That is, concentrate on *what* instead of *how*
   * This is helped a lot by modern *functional programming practices*, including the use of *immutable classes*
