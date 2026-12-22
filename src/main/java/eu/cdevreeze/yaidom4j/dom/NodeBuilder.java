@@ -184,6 +184,14 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
         return new DocBuilder(Optional.of(docUri), List.copyOf(children));
     }
 
+    static DocBuilder doc(ElementBuilder docElement) {
+        return new DocBuilder(Optional.empty(), List.of(docElement));
+    }
+
+    static DocBuilder doc(URI docUri, ElementBuilder docElement) {
+        return new DocBuilder(Optional.of(docUri), List.of(docElement));
+    }
+
     /**
      * Creates an empty Element node. If the element name has a namespace, the prefix and namespace
      * make up the one-element namespace scope of the created element. Otherwise, the namespace scope
@@ -247,6 +255,14 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
 
         public DocBuilder doc(URI docUri, List<CanBeChildBuilder> children) {
             return new DocBuilder(Optional.of(docUri), List.copyOf(children));
+        }
+
+        public DocBuilder doc(ElementBuilder docElement) {
+            return new DocBuilder(Optional.empty(), List.of(docElement));
+        }
+
+        public DocBuilder doc(URI docUri, ElementBuilder docElement) {
+            return new DocBuilder(Optional.of(docUri), List.of(docElement));
         }
 
         /**

@@ -18,7 +18,6 @@ package eu.cdevreeze.yaidom4j.test.misc;
 
 import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import eu.cdevreeze.yaidom4j.dom.TextBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,6 @@ import org.xml.sax.InputSource;
 
 import javax.xml.namespace.QName;
 import java.io.InputStream;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -87,13 +85,7 @@ class UpdateTest {
         if (elem.text().isBlank()) {
             return elem;
         } else {
-            return elem.withChildren(
-                    List.of(
-                            new TextBuilder(
-                                    String.valueOf(Integer.parseInt(elem.text()) + 1)
-                            )
-                    )
-            );
+            return elem.withText(String.valueOf(Integer.parseInt(elem.text()) + 1));
         }
     }
 

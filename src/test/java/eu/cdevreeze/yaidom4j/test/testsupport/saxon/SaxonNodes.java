@@ -181,6 +181,14 @@ public class SaxonNodes {
             return false;
         }
 
+        public Element documentElement() {
+            return childStream(Node::isElement).map(n -> (Element) n).findFirst().orElseThrow();
+        }
+
+        public Optional<URI> uriOption() {
+            return Optional.ofNullable(xdmNode.getBaseURI()); // Maybe incorrect
+        }
+
         @Override
         public GreenNodes.Document toGreenTreeNode() {
             var uriOption = Optional.ofNullable(xdmNode.getUnderlyingNode().getSystemId()).map(URI::create);

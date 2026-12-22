@@ -222,14 +222,23 @@ public record ElementBuilder(
 
     /**
      * Functionally updates this element by replacing the collection of attributes.
-     * <p>
-     * For prefixed attributes, take care to use only prefixes that are in scope.
+     * Attributes with prefixed names are added to the in-scope namespaces (which may lead to exceptions
+     * if namespace conflicts occur).
      */
     public ElementBuilder withAttributes(Map<QName, String> newAttributes) {
+        Map<String, String> attrScope = newAttributes.keySet()
+                .stream()
+                .filter(qname -> !qname.getPrefix().isEmpty())
+                .map(qname -> Map.entry(qname.getPrefix(), qname.getNamespaceURI()))
+                .distinct()
+                .filter(kv -> namespaceScope().findNamespaceOfPrefix(kv.getKey()).isEmpty())
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+        NamespaceScope newScope = namespaceScope().resolve(attrScope);
+
         return new ElementBuilder(
                 name(),
                 Map.copyOf(newAttributes),
-                namespaceScope(),
+                newScope,
                 children()
         );
     }

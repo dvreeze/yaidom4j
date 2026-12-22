@@ -19,14 +19,18 @@ package eu.cdevreeze.yaidom4j.test.domtest;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes.Element;
-import eu.cdevreeze.yaidom4j.dom.GreenNodes.Text;
 import org.junit.jupiter.api.Test;
 
 import javax.xml.namespace.QName;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.doc;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,46 +94,18 @@ class GreenTreeXmlEqualityTests {
         String xhtmlNs = "http://www.w3.org/1999/xhtml";
         String myNs = "http://xmlportfolio.com/xmlguild-examples";
 
-        NamespaceScope nsScope = new NamespaceScope(
-                Map.of("", atomNs, "xhtml", xhtmlNs, "my", myNs)
-        );
+        NamespaceScope nsScope = new NamespaceScope(Map.of("", atomNs, "xhtml", xhtmlNs, "my", myNs));
 
-        return new Document(
-                Optional.empty(),
-                List.of(
-                        new Element(
-                                new QName(atomNs, "feed", ""),
-                                Map.of(),
-                                nsScope,
-                                List.of(
-                                        new Element(
-                                                new QName(atomNs, "title", ""),
-                                                Map.of(),
-                                                nsScope,
-                                                List.of(new Text("Example Feed"))
-                                        ),
-                                        new Element(
-                                                new QName(atomNs, "rights", ""),
-                                                Map.of(
-                                                        new QName("type"), "xhtml",
-                                                        new QName(myNs, "type", "my"), "silly"
-                                                ),
-                                                nsScope,
-                                                List.of(
-                                                        new Element(
-                                                                new QName(xhtmlNs, "div", "xhtml"),
-                                                                Map.of(),
-                                                                nsScope,
-                                                                List.of(
-                                                                        new Text(divText())
-                                                                )
-                                                        )
-                                                )
-                                        )
-                                )
+        return doc(
+                elem(new QName(atomNs, "feed", ""))
+                        .plusChild(elem(new QName(atomNs, "title", "")).withText("Example Feed"))
+                        .plusChild(
+                                elem(new QName(atomNs, "rights", ""))
+                                        .plusAttribute(new QName("type"), "xhtml")
+                                        .plusAttribute(new QName(myNs, "type", "my"), "silly")
+                                        .plusChild(elem(new QName(xhtmlNs, "div", "xhtml")).withText(divText()))
                         )
-                )
-        );
+        ).build(nsScope);
     }
 
     private static Document getDocument2() {
@@ -137,53 +113,15 @@ class GreenTreeXmlEqualityTests {
         String xhtmlNs = "http://www.w3.org/1999/xhtml";
         String exampleNs = "http://xmlportfolio.com/xmlguild-examples";
 
-        NamespaceScope nsScope1 = new NamespaceScope(
-                Map.of("", atomNs)
-        );
-
-        NamespaceScope nsScope2 = new NamespaceScope(
-                Map.of("", atomNs, "example", exampleNs)
-        );
-
-        NamespaceScope nsScope3 = new NamespaceScope(
-                Map.of("", xhtmlNs, "example", exampleNs)
-        );
-
-        return new Document(
-                Optional.empty(),
-                List.of(
-                        new Element(
-                                new QName(atomNs, "feed", ""),
-                                Map.of(),
-                                nsScope1,
-                                List.of(
-                                        new Element(
-                                                new QName(atomNs, "title", ""),
-                                                Map.of(),
-                                                nsScope1,
-                                                List.of(new Text("Example Feed"))
-                                        ),
-                                        new Element(
-                                                new QName(atomNs, "rights", ""),
-                                                Map.of(
-                                                        new QName("type"), "xhtml",
-                                                        new QName(exampleNs, "type", "example"), "silly"
-                                                ),
-                                                nsScope2,
-                                                List.of(
-                                                        new Element(
-                                                                new QName(xhtmlNs, "div", ""),
-                                                                Map.of(),
-                                                                nsScope3,
-                                                                List.of(
-                                                                        new Text(divText())
-                                                                )
-                                                        )
-                                                )
-                                        )
-                                )
+        return doc(
+                elem(new QName(atomNs, "feed", ""))
+                        .plusChild(elem(new QName(atomNs, "title", "")).withText("Example Feed"))
+                        .plusChild(
+                                elem(new QName(atomNs, "rights", ""))
+                                        .plusAttribute(new QName("type"), "xhtml")
+                                        .plusAttribute(new QName(exampleNs, "type", "example"), "silly")
+                                        .plusChild(elem(new QName(xhtmlNs, "div", "")).withText(divText()))
                         )
-                )
-        );
+        ).build();
     }
 }

@@ -41,7 +41,7 @@ public interface QNameFactory {
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart)}, but potentially preventing new {@link QName} object creation.
      * The returned {@link QName} must have the given namespace URI and local part. It may or may not have the
-     * given prefix, depending on the {@link QNameFactory} implementation.
+     * given "empty" prefix, depending on the {@link QNameFactory} implementation.
      */
     QName qname(String namespaceURI, String localPart);
 
@@ -97,6 +97,10 @@ public interface QNameFactory {
 
         public ConcurrentMap<String, ConcurrentMap<String, QName>> cache() {
             return cache;
+        }
+
+        public void clear() {
+            cache.clear();
         }
 
         @Override

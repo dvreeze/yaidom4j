@@ -255,12 +255,8 @@ class TemplatingExampleTest {
         String artist = cdElement.childElementStream(hasName("artist"))
                 .findFirst().orElseThrow().text();
         return elem("tr")
-                .plusChild(
-                        elem("td").withText(title)
-                )
-                .plusChild(
-                        elem("td").withText(artist)
-                );
+                .plusChild(elem("td").withText(title))
+                .plusChild(elem("td").withText(artist));
     }
 
     private ElementBuilder mapCdElemToParagraph(ElementBuilder cdElement) {

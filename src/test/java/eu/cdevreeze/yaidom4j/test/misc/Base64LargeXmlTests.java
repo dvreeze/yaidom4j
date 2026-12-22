@@ -24,7 +24,6 @@ import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 
-import javax.xml.namespace.QName;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -33,9 +32,13 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Base64;
+import java.util.List;
+import java.util.Objects;
 import java.util.logging.Logger;
 
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.doc;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -136,8 +139,7 @@ class Base64LargeXmlTests {
         System.out.println(
                 DocumentPrinters.instance().print(
                         new Document(
-                                new GreenNodes.Document(
-                                        Optional.empty(),
+                                doc(
                                         List.of(
                                                 DocBuilder.of(wrapperDoc.greenTreeNode()).documentElement().transformDescendantElements(
                                                         e -> e.withChildren(
@@ -146,9 +148,9 @@ class Base64LargeXmlTests {
                                                                         .filter(n -> !(n instanceof TextBuilder))
                                                                         .toList()
                                                         )
-                                                ).build()
+                                                )
                                         )
-                                )
+                                ).build()
                         )
                 )
         );
@@ -175,18 +177,8 @@ class Base64LargeXmlTests {
     }
 
     private static GreenNodes.Element createWrapperElementTree(String childElementText, NamespaceScope nsScope, String ns, String prefix) {
-        return new GreenNodes.Element(
-                new QName(ns, "dummyRoot", prefix),
-                Map.of(),
-                nsScope,
-                List.of(
-                        new GreenNodes.Element(
-                                new QName(ns, "dummyChild", prefix),
-                                Map.of(),
-                                nsScope,
-                                List.of(new GreenNodes.Text(childElementText))
-                        )
-                )
-        );
+        return elem(ns, "dummyRoot", prefix)
+                .plusChild(elem(ns, "dummyChild", prefix).withText(childElementText))
+                .build(nsScope);
     }
 }

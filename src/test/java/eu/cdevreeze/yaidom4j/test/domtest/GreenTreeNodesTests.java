@@ -148,9 +148,6 @@ class GreenTreeNodesTests {
                 .transformSelfElement(e ->
                         e.plusChild(
                                 elem(new QName(ATOM_NS, "rights", ""))
-                                        .withParentScopeIgnoringDefaultNS(
-                                                e.namespaceScope().resolve("example", EXAMPLE_NS)
-                                        )
                                         .plusAttribute(new QName("type"), "xhtml")
                                         .plusAttribute(new QName(EXAMPLE_NS, "type", "example"), "silly")
                                         .transformSelfElement(e2 ->
