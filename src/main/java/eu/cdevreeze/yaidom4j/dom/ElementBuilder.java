@@ -222,7 +222,7 @@ public record ElementBuilder(
 
     /**
      * Functionally updates this element by replacing the collection of attributes.
-     * Prefixed attribute names are added to the in-scope namespaces (which may lead to exceptions
+     * Prefixed attribute names contribute to the in-scope namespaces (which may lead to exceptions
      * if namespace conflicts occur).
      */
     public ElementBuilder withAttributes(Map<QName, String> newAttributes) {
