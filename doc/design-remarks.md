@@ -76,3 +76,7 @@ What I learned about library design through my work on yaidom4j and other simila
   * In particular, leverage *immutability*
   * And *prefer composition to inheritance*
   * Also leverage *Java interfaces* in order to hide implementation details
+* In APIs that return `java.util.stream.Stream` instances, follow the `Stream` API in its use of *generics*
+  * In particular, do not force the user to deal with *wildcards* in returned `Stream` objects
+  * To compensate for the use of *invariant* return types, consider offering easy-to-use upcasting/downcasting methods for better ergonomics
+  * `Stream` factories taking `Function` or `Predicate` parameters should follow the `Stream` API w.r.t. *covariance and contravariance*

@@ -67,6 +67,14 @@ public record NamespaceScope(Map<String, String> inScopeNamespaces) {
         }
     }
 
+    public NamespaceScope retainingDefaultNamespace() {
+        if (inScopeNamespaces.containsKey(XMLConstants.DEFAULT_NS_PREFIX)) {
+            return NamespaceScope.of(XMLConstants.DEFAULT_NS_PREFIX, inScopeNamespaces.get(XMLConstants.DEFAULT_NS_PREFIX));
+        } else {
+            return NamespaceScope.empty();
+        }
+    }
+
     public Optional<String> findNamespaceOfPrefix(String prefix) {
         PreconditionUtil.checkArgument(!XMLConstants.XMLNS_ATTRIBUTE.equals(prefix));
 
@@ -160,6 +168,13 @@ public record NamespaceScope(Map<String, String> inScopeNamespaces) {
             accScope = accScope.resolve(prefixNamespace.getKey(), prefixNamespace.getValue());
         }
         return accScope;
+    }
+
+    /**
+     * Returns {@code resolve(otherScope.inScopeNamespaces)}.
+     */
+    public NamespaceScope resolve(NamespaceScope otherScope) {
+        return resolve(otherScope.inScopeNamespaces);
     }
 
     /**

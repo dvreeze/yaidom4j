@@ -174,11 +174,25 @@ public record ElementBuilder(
     /**
      * Functionally updates the name of this element.
      * <p>
-     * The in-scope namespaces are not changed, and that makes this method unsafe if the new
-     * {@link QName} is not allowed by the in-scope namespaces.
+     * If the new name has a namespace, it contributes to the in-scope namespaces. Assume this potentially
+     * empty "extra" scope is called {@code extraScope}, then the following must hold or an exception is thrown:
+     * {@snippet :
+     * namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
+     *     extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope)
+     *}
      */
     public ElementBuilder withName(QName newName) {
-        return new ElementBuilder(newName, attributes(), namespaceScope(), children());
+        NamespaceScope extraScope = newName.getNamespaceURI().isEmpty() ?
+                NamespaceScope.empty() :
+                NamespaceScope.of(newName.getPrefix(), newName.getNamespaceURI());
+        PreconditionUtil.checkArgument(
+                namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
+                        extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope),
+                String.format("Conflicting with scope %s when using name %s ", namespaceScope(), newName)
+        );
+        NamespaceScope newScope = namespaceScope().resolve(extraScope);
+
+        return new ElementBuilder(newName, attributes(), newScope, children());
     }
 
     /**
@@ -222,18 +236,28 @@ public record ElementBuilder(
 
     /**
      * Functionally updates this element by replacing the collection of attributes.
-     * Prefixed attribute names contribute to the in-scope namespaces (which may lead to exceptions
-     * if namespace conflicts occur).
+     * <p>
+     * Prefixed attribute names contribute to the in-scope namespaces. Assume this potentially
+     * empty "extra" scope is called {@code extraScope}, then the following must hold or an exception is thrown:
+     * {@snippet :
+     * namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
+     *     extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope)
+     *}
      */
     public ElementBuilder withAttributes(Map<QName, String> newAttributes) {
         Map<String, String> attrScope = newAttributes.keySet()
                 .stream()
-                .filter(qname -> !qname.getPrefix().isEmpty())
+                .filter(qname -> !qname.getPrefix().isEmpty() && !qname.getNamespaceURI().isEmpty())
                 .map(qname -> Map.entry(qname.getPrefix(), qname.getNamespaceURI()))
                 .distinct()
-                .filter(kv -> namespaceScope().findNamespaceOfPrefix(kv.getKey()).isEmpty())
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
-        NamespaceScope newScope = namespaceScope().resolve(attrScope);
+        NamespaceScope extraScope = NamespaceScope.from(attrScope);
+        PreconditionUtil.checkArgument(
+                namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
+                        extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope),
+                String.format("Conflicting with scope %s when using attribute names %s ", namespaceScope(), newAttributes.keySet())
+        );
+        NamespaceScope newScope = namespaceScope().resolve(extraScope);
 
         return new ElementBuilder(
                 name(),
