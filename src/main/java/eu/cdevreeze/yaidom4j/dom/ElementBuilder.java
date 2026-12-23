@@ -238,10 +238,10 @@ public record ElementBuilder(
      * Functionally updates this element by replacing the collection of attributes.
      * <p>
      * Prefixed attribute names contribute to the in-scope namespaces. Assume this potentially
-     * empty "extra" scope is called {@code extraScope}, then the following must hold or an exception is thrown:
+     * empty "extra" scope is called {@code extraScope}, then the following must hold or an exception is thrown
+     * (note that this extra scope does not contain the default namespace):
      * {@snippet :
-     * namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
-     *     extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope)
+     * namespaceScope.subScopeOf(namespaceScope.resolve(extraScope))
      *}
      */
     public ElementBuilder withAttributes(Map<QName, String> newAttributes) {
@@ -253,8 +253,7 @@ public record ElementBuilder(
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         NamespaceScope extraScope = NamespaceScope.from(attrScope);
         PreconditionUtil.checkArgument(
-                namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)) &&
-                        extraScope.retainingDefaultNamespace().subScopeOf(namespaceScope),
+                namespaceScope.subScopeOf(namespaceScope.resolve(extraScope)),
                 String.format("Conflicting with scope %s when using attribute names %s ", namespaceScope(), newAttributes.keySet())
         );
         NamespaceScope newScope = namespaceScope().resolve(extraScope);
