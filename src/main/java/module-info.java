@@ -23,7 +23,7 @@
  * achieved with calls such as {@link java.util.List#copyOf(java.util.Collection)} and {@link java.util.Map#copyOf(java.util.Map)}.
  * <p>
  * The dependency outside the JDK is only JSpecify for its "nullness" annotations. It is exposed in the API,
- * therefore it is a transitive dependency. Of the JDK, only modules java.base and java.xml are needed.
+ * therefore it is a transitive dependency. Of the JDK, only modules {@code java.base} and {@code java.xml} are needed.
  *
  * @author Chris de Vreeze
  */
