@@ -228,6 +228,15 @@ public record ElementBuilder(
     }
 
     /**
+     * Functionally adds 0 or more child nodes. See the remarks at {@link ElementBuilder#withChildren}.
+     */
+    public ElementBuilder plusChildren(CanBeChildBuilder... newChildren) {
+        return withChildren(
+                Stream.concat(children.stream(), Arrays.stream(newChildren)).toList()
+        );
+    }
+
+    /**
      * Convenience method to set a Text child as the only child node
      */
     public ElementBuilder withText(String textValue) {

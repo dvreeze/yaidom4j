@@ -28,6 +28,7 @@ import javax.xml.namespace.QName;
 import java.io.InputStream;
 
 import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.test.domtest.NodeBuilderTests.SchemaElementBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
@@ -56,6 +57,7 @@ class NodeBuilderTests {
         Document referenceDoc = parseReferenceDocument();
 
         assertEquals(referenceDoc.greenTreeNode().documentElement().toGreenClarkNode(), element.toGreenClarkNode());
+        // Missing default namespace in our created XML tree
         assertNotEquals(referenceDoc.greenTreeNode().documentElement(), element);
         assertEquals(
                 removeDefaultNamespace(referenceDoc.greenTreeNode().documentElement()),
@@ -89,67 +91,81 @@ class NodeBuilderTests {
     private GreenNodes.Element createSchemaElement() {
         return elem(new QName(XS_NS, "schema", "xs"))
                 .plusAttribute("targetNamespace", "http://example.org/prod")
-                .plusChild(
+                .plusChildren(
                         xsComplexType("ItemsType")
                                 .plusChild(
-                                        xsSequence()
-                                                .plusChild(xsElement("product", "ProductType"))
-                                )
-                )
-                .plusChild(
+                                        xsSequence(xsElement("product", "ProductType"))
+                                ),
                         xsComplexType("ProductType")
                                 .plusChild(
-                                        xsSequence()
-                                                .plusChild(xsElement("number", "xs:integer"))
-                                                .plusChild(xsElement("name", "xs:string"))
-                                                .plusChild(xsElement("size", "SizeType"))
-                                                .plusChild(xsElement("color", "ColorType"))
-                                )
-                )
-                .plusChild(
+                                        xsSequence(
+                                                xsElement("number", "xs:integer"),
+                                                xsElement("name", "xs:string"),
+                                                xsElement("size", "SizeType"),
+                                                xsElement("color", "ColorType")
+                                        )
+                                ),
                         xsComplexType("SizeType")
                                 .plusChild(
-                                        xsSimpleContent()
-                                                .plusChild(
-                                                        xsExtension("xs:integer")
-                                                                .plusChild(xsAttribute("system", "xs:string"))
-                                                )
-                                )
-                )
-                .plusChild(
+                                        xsSimpleContent(
+                                                xsExtension("xs:integer")
+                                                        .plusChild(xsAttribute("system", "xs:string"))
+                                        )
+                                ),
                         xsComplexType("ColorType")
                                 .plusChild(xsAttribute("value", "xs:string"))
                 )
                 .build();
     }
 
-    private ElementBuilder xsComplexType(String name) {
-        return elem(new QName(XS_NS, "complexType", "xs"))
-                .plusAttribute("name", name);
-    }
+    /**
+     * Easy to use wrappers around {@link ElementBuilder} instances for schema creation.
+     * <p>
+     * This class is quite trivial, but still helpful in order to easily create XSD trees.
+     */
+    public static class SchemaElementBuilders {
 
-    private ElementBuilder xsElement(String name, String type) {
-        return elem(XS_NS, "element", "xs")
-                .plusAttribute("name", name)
-                .plusAttribute("type", type);
-    }
+        private static final QName NAME_QNAME = new QName("name");
+        private static final QName TYPE_QNAME = new QName("type");
+        private static final QName BASE_QNAME = new QName("base");
 
-    private ElementBuilder xsAttribute(String name, String type) {
-        return elem(XS_NS, "attribute", "xs")
-                .plusAttribute("name", name)
-                .plusAttribute("type", type);
-    }
+        private static final QName XS_ELEMENT_QNAME = new QName(XS_NS, "element", "xs");
+        private static final QName XS_ATTRIBUTE_QNAME = new QName(XS_NS, "attribute", "xs");
+        private static final QName XS_COMPLEX_TYPE_QNAME = new QName(XS_NS, "complexType", "xs");
+        private static final QName XS_SEQUENCE_QNAME = new QName(XS_NS, "sequence", "xs");
+        private static final QName XS_SIMPLE_CONTENT_QNAME = new QName(XS_NS, "simpleContent", "xs");
+        private static final QName XS_EXTENSION_QNAME = new QName(XS_NS, "extension", "xs");
 
-    private ElementBuilder xsSequence() {
-        return elem(new QName(XS_NS, "sequence", "xs"));
-    }
+        private SchemaElementBuilders() {
+            // Non-instantiable
+        }
 
-    private ElementBuilder xsExtension(String base) {
-        return elem(XS_NS, "extension", "xs")
-                .plusAttribute("base", base);
-    }
+        public static ElementBuilder xsComplexType(String name) {
+            return elem(XS_COMPLEX_TYPE_QNAME).plusAttribute(NAME_QNAME, name);
+        }
 
-    private ElementBuilder xsSimpleContent() {
-        return elem(new QName(XS_NS, "simpleContent", "xs"));
+        public static ElementBuilder xsElement(String name, String type) {
+            return elem(XS_ELEMENT_QNAME)
+                    .plusAttribute(NAME_QNAME, name)
+                    .plusAttribute(TYPE_QNAME, type);
+        }
+
+        public static ElementBuilder xsAttribute(String name, String type) {
+            return elem(XS_ATTRIBUTE_QNAME)
+                    .plusAttribute(NAME_QNAME, name)
+                    .plusAttribute(TYPE_QNAME, type);
+        }
+
+        public static ElementBuilder xsSequence(ElementBuilder... childElements) {
+            return elem(XS_SEQUENCE_QNAME).plusChildren(childElements);
+        }
+
+        public static ElementBuilder xsExtension(String base) {
+            return elem(XS_EXTENSION_QNAME).plusAttribute(BASE_QNAME, base);
+        }
+
+        public static ElementBuilder xsSimpleContent(ElementBuilder... childElements) {
+            return elem(XS_SIMPLE_CONTENT_QNAME).plusChildren(childElements);
+        }
     }
 }
