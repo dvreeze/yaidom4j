@@ -275,6 +275,13 @@ public record ElementBuilder(
         return withAttributes(Map.copyOf(newAttributes));
     }
 
+    /**
+     * Returns {@code plusAttribute(new QName(attrName), attrValue)}.
+     */
+    public ElementBuilder plusAttribute(String attrName, String attrValue) {
+        return plusAttribute(new QName(attrName), attrValue);
+    }
+
     public ElementBuilder transformChildElements(UnaryOperator<ElementBuilder> f) {
         return withChildren(
                 children.stream().map(ch ->
