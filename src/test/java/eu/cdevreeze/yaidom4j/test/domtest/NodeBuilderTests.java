@@ -119,7 +119,7 @@ class NodeBuilderTests {
     }
 
     /**
-     * Easy to use wrappers around {@link ElementBuilder} instances for schema creation.
+     * Easy to use {@link ElementBuilder} factory methods to use for schema creation.
      * <p>
      * This class is quite trivial, but still helpful in order to easily create XSD trees.
      */
