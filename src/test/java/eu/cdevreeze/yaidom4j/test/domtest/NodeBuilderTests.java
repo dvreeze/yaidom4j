@@ -89,7 +89,7 @@ class NodeBuilderTests {
     }
 
     private GreenNodes.Element createSchemaElement() {
-        return elem(new QName(XS_NS, "schema", "xs"))
+        return xsSchema()
                 .plusAttribute("targetNamespace", "http://example.org/prod")
                 .plusChildren(
                         xsComplexType("ItemsType")
@@ -129,6 +129,7 @@ class NodeBuilderTests {
         private static final QName TYPE_QNAME = new QName("type");
         private static final QName BASE_QNAME = new QName("base");
 
+        private static final QName XS_SCHEMA_QNAME = new QName(XS_NS, "schema", "xs");
         private static final QName XS_ELEMENT_QNAME = new QName(XS_NS, "element", "xs");
         private static final QName XS_ATTRIBUTE_QNAME = new QName(XS_NS, "attribute", "xs");
         private static final QName XS_COMPLEX_TYPE_QNAME = new QName(XS_NS, "complexType", "xs");
@@ -138,6 +139,10 @@ class NodeBuilderTests {
 
         private SchemaElementBuilders() {
             // Non-instantiable
+        }
+
+        public static ElementBuilder xsSchema() {
+            return elem(XS_SCHEMA_QNAME);
         }
 
         public static ElementBuilder xsComplexType(String name) {
