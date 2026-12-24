@@ -80,3 +80,7 @@ What I learned about library design through my work on yaidom4j and other simila
   * In particular, do not force the user to deal with *wildcards* in returned `Stream` objects
   * To compensate for the use of *invariant* return types, consider offering easy-to-use upcasting/downcasting methods for better ergonomics
   * `Stream` factories taking `Function` or `Predicate` parameters should follow the `Stream` API w.r.t. *covariance and contravariance*
+* *Consistency* and a *clear philosophy* of the library are important
+  * It cannot be all things to all users, and that is quite ok
+  * The library is a reflection of what the designer/designers think is important
+  * It is also ok if the library is somewhat *low level*, especially if it enables syntactic sugar or even higher level APIs on top of it
