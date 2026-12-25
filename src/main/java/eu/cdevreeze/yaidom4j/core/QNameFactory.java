@@ -18,8 +18,12 @@ package eu.cdevreeze.yaidom4j.core;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+
+import static java.util.stream.Collectors.*;
 
 /**
  * Strategy interface for creating {@link QName} instances. The purpose of this interface is the
@@ -131,6 +135,53 @@ public interface QNameFactory {
         @Override
         public QName qname(String localPart) {
             return qname(XMLConstants.DEFAULT_NS_PREFIX, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
+    }
+
+    /**
+     * {@link QNameFactory} backed by a read-only cache, mapping namespace URIs to mappings from
+     * local parts to {@link QName} instances.
+     */
+    record QNameFactoryUsingReadOnlyCache(Map<String, Map<String, QName>> cache) implements QNameFactory {
+
+        public QNameFactoryUsingReadOnlyCache {
+            cache = Map.copyOf(
+                    cache.entrySet()
+                            .stream()
+                            .map(kv -> Map.entry(kv.getKey(), Map.copyOf(kv.getValue())))
+                            .collect(toMap(Map.Entry::getKey, Map.Entry::getValue))
+            );
+        }
+
+        @Override
+        public QName qname(String namespaceURI, String localPart, String prefix) {
+            QName rawResult = cache.getOrDefault(prefix, Map.of())
+                    .getOrDefault(namespaceURI, new QName(namespaceURI, localPart, prefix));
+            return rawResult.getPrefix().equals(prefix) ? rawResult : new QName(namespaceURI, localPart, prefix);
+        }
+
+        @Override
+        public QName qname(String namespaceURI, String localPart) {
+            return qname(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
+
+        @Override
+        public QName qname(String localPart) {
+            return qname(XMLConstants.DEFAULT_NS_PREFIX, localPart, XMLConstants.DEFAULT_NS_PREFIX);
+        }
+
+        public static QNameFactoryUsingReadOnlyCache from(List<QName> names) {
+            Map<String, Map<String, QName>> cache = names.stream()
+                    .collect(
+                            groupingBy(
+                                    QName::getNamespaceURI,
+                                    groupingBy(
+                                            QName::getLocalPart,
+                                            collectingAndThen(toList(), List::getFirst)
+                                    )
+                            )
+                    );
+            return new QNameFactoryUsingReadOnlyCache(cache);
         }
     }
 }

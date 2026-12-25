@@ -90,6 +90,9 @@ class FindingXbrlTaxonomyQNameUsageTests {
                                 .sorted(Map.Entry.comparingByValue())
                                 .map(kv -> elem("qname")
                                         .plusAttribute("name", kv.getKey().toString())
+                                        .plusAttribute("namespaceUri", kv.getKey().getNamespaceURI())
+                                        .plusAttribute("localPart", kv.getKey().getLocalPart())
+                                        .plusAttribute("prefix", kv.getKey().getPrefix())
                                         .plusAttribute("frequency", String.valueOf(kv.getValue())))
                                 .map(NodeBuilder::asCanBeChildBuilder)
                                 .toList()
@@ -112,10 +115,8 @@ class FindingXbrlTaxonomyQNameUsageTests {
 
     private Map<QName, Integer> findQNameFrequencies(Map<URI, Document> taxonomy) {
         Map<QName, Integer> qnameFrequencies = new HashMap<>();
-        taxonomy.values().forEach(document -> {
-            findQNameFrequencies(document)
-                    .forEach((key, _) -> qnameFrequencies.put(key, qnameFrequencies.getOrDefault(key, 0) + 1));
-        });
+        taxonomy.values().forEach(document -> findQNameFrequencies(document)
+                .forEach((key, _) -> qnameFrequencies.put(key, qnameFrequencies.getOrDefault(key, 0) + 1)));
         return Map.copyOf(qnameFrequencies);
     }
 

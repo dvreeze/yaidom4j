@@ -70,7 +70,8 @@ class FindingXbrlConceptsTests {
     private static final QName NAME_QNAME = new QName("name");
 
     // Limiting the number of created QName objects, of which many are equal
-    private static final QNameFactory.NaiveQNameFactory qnameFactory = QNameFactory.NaiveQNameFactory.create();
+    private static final QNameFactory.QNameFactoryUsingReadOnlyCache qnameFactory =
+            QNameFactory.QNameFactoryUsingReadOnlyCache.from(collectCommonQNames());
 
     private final Logger logger = Logger.getLogger(FindingXbrlConceptsTests.class.getName());
 
@@ -134,18 +135,6 @@ class FindingXbrlConceptsTests {
 
         logger.info("Number of cached namespaces: " + qnameFactory.cache().size());
 
-        List<String> namespaces = qnameFactory.cache().entrySet()
-                .stream()
-                .sorted(Comparator.comparing(kv -> kv.getValue().size()))
-                .map(Map.Entry::getKey)
-                .toList()
-                .reversed()
-                .stream()
-                .limit(8)
-                .toList();
-
-        logger.info("Cached namespaces with the highest numbers of names: " + namespaces);
-
         IO.print(reportDocXml);
     }
 
@@ -186,6 +175,23 @@ class FindingXbrlConceptsTests {
             return FindingXbrlConceptsTests.class.getResource("/taxonomy/NT21_20261217 (SBR Light)") != null;
         } catch (RuntimeException e) {
             return false;
+        }
+    }
+
+    private static List<QName> collectCommonQNames() {
+        try {
+            URI docUri = Objects.requireNonNull(FindingXbrlConceptsTests.class.getResource("/taxonomy/qnameFrequencies.xml")).toURI();
+            Document doc = DocumentParsers.instance().parse(docUri);
+            return doc.documentElement()
+                    .childElementStream(hasLocalName("qname"))
+                    .map(e -> new QName(
+                            e.attribute(new QName("namespaceUri")),
+                            e.attribute(new QName("localPart")),
+                            e.attribute(new QName("prefix"))
+                    ))
+                    .toList();
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
         }
     }
 }
