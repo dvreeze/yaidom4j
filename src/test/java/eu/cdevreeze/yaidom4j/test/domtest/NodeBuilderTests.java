@@ -16,6 +16,7 @@
 
 package eu.cdevreeze.yaidom4j.test.domtest;
 
+import eu.cdevreeze.yaidom4j.dom.DocBuilder;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
@@ -25,9 +26,13 @@ import org.xml.sax.InputSource;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.List;
 
 import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasAttributeValue;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasName;
 import static eu.cdevreeze.yaidom4j.test.domtest.NodeBuilderTests.SchemaElementBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -44,14 +49,44 @@ class NodeBuilderTests {
     private static final String XS_NS = "http://www.w3.org/2001/XMLSchema";
     private static final String TNS = "http://example.org/prod";
 
+    // Template document. Fill in the children of complexType ProductType.
+    // Note that this also illustrates an alternative to XSLT for "templating".
+    // The template is a plain XML string, and yaidom4j ElementBuilder objects fill in the details.
+    private static final String DOC_TEMPLATE = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                       xmlns="http://example.org/prod"
+                       targetNamespace="http://example.org/prod">
+                <xs:complexType name="ItemsType">
+                    <xs:sequence>
+                        <xs:element name="product" type="ProductType"/>
+                    </xs:sequence>
+                </xs:complexType>
+                <xs:complexType name="ProductType"></xs:complexType>
+                <xs:complexType name="SizeType">
+                    <xs:simpleContent>
+                        <xs:extension base="xs:integer">
+                            <xs:attribute name="system" type="xs:string"/>
+                        </xs:extension>
+                    </xs:simpleContent>
+                </xs:complexType>
+                <xs:complexType name="ColorType">
+                    <xs:attribute name="value" type="xs:string"/>
+                </xs:complexType>
+            </xs:schema>
+            """;
+
+    private static Document parseDocument(InputSource inputSource) {
+        return DocumentParsers.builder().removingInterElementWhitespace().build()
+                .parse(inputSource);
+    }
+
     private static Document parseReferenceDocument() {
         InputStream inputStream = NodeBuilderTests.class.getResourceAsStream("/schema/chapter04prod.xsd");
-        return DocumentParsers.builder().removingInterElementWhitespace().build()
-                .parse(new InputSource(inputStream));
+        return parseDocument(new InputSource(inputStream));
     }
 
     @Test
-    void testCreateCorrectElementBuilder() {
+    void testCorrectlyCreateSameDocument() {
         GreenNodes.Element element = createSchemaElement();
 
         Document referenceDoc = parseReferenceDocument();
@@ -62,6 +97,73 @@ class NodeBuilderTests {
         assertEquals(
                 removeDefaultNamespace(referenceDoc.greenTreeNode().documentElement()),
                 element
+        );
+        assertEquals(referenceDoc.greenTreeNode().documentElement(), addDefaultNamespace(element, TNS));
+    }
+
+    @Test
+    void testCorrectlyRecreatePartOfDocument() {
+        Document referenceDoc = parseReferenceDocument();
+
+        GreenNodes.Element element = DocBuilder.of(referenceDoc.greenTreeNode())
+                .documentElement()
+                .transformDescendantElements(e ->
+                        hasName(XS_NS, "complexType").test(e) &&
+                                hasAttributeValue("name", "ProductType").test(e) ?
+                                e.withChildren(
+                                        List.of(
+                                                xsSequence(
+                                                        xsElement("number", "xs:integer"),
+                                                        xsElement("name", "xs:string"),
+                                                        xsElement("size", "SizeType"),
+                                                        xsElement("color", "ColorType")
+                                                )
+                                        )
+                                ) :
+                                e
+                ).build();
+
+        assertEquals(referenceDoc.greenTreeNode().documentElement().toGreenClarkNode(), element.toGreenClarkNode());
+        // Missing default namespace in our created XML tree
+        assertNotEquals(referenceDoc.greenTreeNode().documentElement(), element);
+        assertEquals(
+                removeDefaultNamespace(referenceDoc.greenTreeNode().documentElement()),
+                removeDefaultNamespace(element)
+        );
+        assertEquals(referenceDoc.greenTreeNode().documentElement(), addDefaultNamespace(element, TNS));
+    }
+
+    @Test
+    void testCorrectlyRecreatePartOfDocumentFromTemplate() {
+        Document referenceDoc = parseReferenceDocument();
+
+        InputStream inputStream = new ByteArrayInputStream(DOC_TEMPLATE.getBytes());
+        Document templateDoc = parseDocument(new InputSource(inputStream));
+
+        GreenNodes.Element element = DocBuilder.of(templateDoc.greenTreeNode())
+                .documentElement()
+                .transformDescendantElements(e ->
+                        hasName(XS_NS, "complexType").test(e) &&
+                                hasAttributeValue("name", "ProductType").test(e) ?
+                                e.withChildren(
+                                        List.of(
+                                                xsSequence(
+                                                        xsElement("number", "xs:integer"),
+                                                        xsElement("name", "xs:string"),
+                                                        xsElement("size", "SizeType"),
+                                                        xsElement("color", "ColorType")
+                                                )
+                                        )
+                                ) :
+                                e
+                ).build();
+
+        assertEquals(referenceDoc.greenTreeNode().documentElement().toGreenClarkNode(), element.toGreenClarkNode());
+        // Missing default namespace in our created XML tree
+        assertNotEquals(referenceDoc.greenTreeNode().documentElement(), element);
+        assertEquals(
+                removeDefaultNamespace(referenceDoc.greenTreeNode().documentElement()),
+                removeDefaultNamespace(element)
         );
         assertEquals(referenceDoc.greenTreeNode().documentElement(), addDefaultNamespace(element, TNS));
     }
