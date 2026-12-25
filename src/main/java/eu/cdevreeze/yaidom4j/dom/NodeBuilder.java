@@ -18,7 +18,6 @@ package eu.cdevreeze.yaidom4j.dom;
 
 import eu.cdevreeze.yaidom4j.annotation.Immutable;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
-import eu.cdevreeze.yaidom4j.core.QNameFactory;
 import eu.cdevreeze.yaidom4j.internal.PreconditionUtil;
 import eu.cdevreeze.yaidom4j.queryapi.GreenTreeNodeApi;
 
@@ -235,79 +234,5 @@ public sealed interface NodeBuilder extends GreenTreeNodeApi<NodeBuilder> permit
 
     static ProcessingInstructionBuilder pi(String target, String data) {
         return new ProcessingInstructionBuilder(target, data);
-    }
-
-    static NodeFactory nodeFactory(QNameFactory qNameFactory) {
-        return new NodeFactory(qNameFactory);
-    }
-
-    class NodeFactory {
-
-        private final QNameFactory qnameFactory;
-
-        public NodeFactory(QNameFactory qnameFactory) {
-            this.qnameFactory = qnameFactory;
-        }
-
-        public DocBuilder doc(List<CanBeChildBuilder> children) {
-            return new DocBuilder(Optional.empty(), List.copyOf(children));
-        }
-
-        public DocBuilder doc(URI docUri, List<CanBeChildBuilder> children) {
-            return new DocBuilder(Optional.of(docUri), List.copyOf(children));
-        }
-
-        public DocBuilder doc(ElementBuilder docElement) {
-            return new DocBuilder(Optional.empty(), List.of(docElement));
-        }
-
-        public DocBuilder doc(URI docUri, ElementBuilder docElement) {
-            return new DocBuilder(Optional.of(docUri), List.of(docElement));
-        }
-
-        /**
-         * Creates an empty Element node. If the element name has a namespace, the prefix and namespace
-         * make up the one-element namespace scope of the created element. Otherwise, the namespace scope
-         * of the element is empty.
-         * <p>
-         * Note that during element builder tree construction prefixed namespace undeclarations may occur.
-         * Once converting them to {@link GreenNodes.Element} trees, those namespace undeclarations are gone.
-         */
-        public ElementBuilder elem(QName name) {
-            return new ElementBuilder(
-                    name,
-                    Map.of(),
-                    name.getNamespaceURI().isEmpty() ?
-                            NamespaceScope.empty() :
-                            NamespaceScope.of(name.getPrefix(), name.getNamespaceURI()),
-                    List.of()
-            );
-        }
-
-        /**
-         * Creates an empty Element node, delegating to {@link NodeBuilder.NodeFactory#elem(QName)}.
-         */
-        public ElementBuilder elem(String namespaceUri, String localName, String prefix) {
-            return elem(qnameFactory.qname(namespaceUri, localName, prefix));
-        }
-
-        /**
-         * Creates an empty Element node with a no-namespace name.
-         */
-        public ElementBuilder elem(String noNamespaceName) {
-            return elem(qnameFactory.qname(noNamespaceName));
-        }
-
-        public TextBuilder text(String value) {
-            return new TextBuilder(value);
-        }
-
-        public CommentBuilder comment(String value) {
-            return new CommentBuilder(value);
-        }
-
-        public ProcessingInstructionBuilder pi(String target, String data) {
-            return new ProcessingInstructionBuilder(target, data);
-        }
     }
 }
