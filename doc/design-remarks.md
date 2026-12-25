@@ -86,3 +86,4 @@ What I learned about library design through my work on yaidom4j and other simila
   * It is also ok if the library is somewhat *low level*, especially if it enables syntactic sugar or even higher level APIs on top of it
   * In the case of yaidom4j, `ElementBuilder` factories for a specific XML dialect can make `ElementBuilder` creation more friendly
   * Moreover, in the case of yaidom4j, XML-dialect-specific wrappers around `Element` can offer a more *type-safe query experience* (compared to plain `ElementApi`)
+  * Furthermore, rudimentary *XML templating* in yaidom4j could be based on the combination of parsed XML strings and `ElementBuilder` instances filling in details
