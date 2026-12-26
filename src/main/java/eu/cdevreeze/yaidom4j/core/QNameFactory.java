@@ -43,7 +43,7 @@ public interface QNameFactory {
 
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart)}, but potentially preventing new {@link QName} object creation.
-     * The returned {@link QName} must have the given namespace URI and local part. It must also have the same prefix!
+     * The returned {@link QName} must have the given namespace URI and local part. It must also have the same (empty) prefix!
      */
     QName qname(String namespaceURI, String localPart);
 
