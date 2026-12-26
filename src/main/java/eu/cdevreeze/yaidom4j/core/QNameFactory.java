@@ -37,15 +37,13 @@ public interface QNameFactory {
 
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart, prefix)}, but potentially preventing new {@link QName} object creation.
-     * The returned {@link QName} must have the given namespace URI and local part. It may or may not have the
-     * given prefix, depending on the {@link QNameFactory} implementation.
+     * The returned {@link QName} must have the given namespace URI and local part. It must also have the same prefix!
      */
     QName qname(String namespaceURI, String localPart, String prefix);
 
     /**
      * Equivalent to {@code new QName(namespaceURI, localPart)}, but potentially preventing new {@link QName} object creation.
-     * The returned {@link QName} must have the given namespace URI and local part. It may or may not have the
-     * given "empty" prefix, depending on the {@link QNameFactory} implementation.
+     * The returned {@link QName} must have the given namespace URI and local part. It must also have the same prefix!
      */
     QName qname(String namespaceURI, String localPart);
 
@@ -155,9 +153,9 @@ public interface QNameFactory {
 
         @Override
         public QName qname(String namespaceURI, String localPart, String prefix) {
-            QName rawResult = cache.getOrDefault(prefix, Map.of())
+            QName foundResult = cache.getOrDefault(prefix, Map.of())
                     .getOrDefault(namespaceURI, new QName(namespaceURI, localPart, prefix));
-            return rawResult.getPrefix().equals(prefix) ? rawResult : new QName(namespaceURI, localPart, prefix);
+            return foundResult.getPrefix().equals(prefix) ? foundResult : new QName(namespaceURI, localPart, prefix);
         }
 
         @Override
